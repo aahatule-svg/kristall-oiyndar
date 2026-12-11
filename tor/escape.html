@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кристалл қашу бөлмесі — Кристалдық торлардың түрлері</title>
+<style>
+:root{--bg:#0A0D14;--panel:#141A26;--line:#2A3346;--at:#5FD4FF;--mol:#7EF0A8;--ion:#FFC94D;--met:#FF86B4;--txt:#EEF2FA;--mut:#98A3BC;--bad:#FF5F6D;--acc:#5FD4FF}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh}
+body.big{font-size:122%}
+header{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);background:#0C111B}
+header h1{flex:1;font-size:1.15em;font-weight:800}
+header h1 b{color:var(--ion)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-variant-numeric:tabular-nums}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;color:inherit}
+.icon{background:var(--panel);border:1px solid var(--line);padding:8px 12px}
+main{max-width:1100px;margin:0 auto;padding:18px}
+.screen{display:none}.screen.on{display:block}
+.hero{text-align:center;padding:30px 10px}
+.hero h2{font-size:2.5em;font-weight:900;line-height:1.1}
+.hero h2 span{color:var(--ion)}
+.hero p{color:var(--mut);font-size:1.12em;max-width:740px;margin:12px auto;line-height:1.5}
+.go{background:linear-gradient(135deg,var(--ion),#FF9F43);color:#2A1700;font-weight:900;padding:14px 32px;font-size:1.2em}
+.doors{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
+@media(max-width:820px){.doors{grid-template-columns:1fr 1fr}}
+.door{position:relative;border-radius:20px 20px 8px 8px;padding:18px 14px 16px;min-height:260px;background:linear-gradient(180deg,#1A2233,#111723);border:3px solid var(--line);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;transition:transform .2s}
+.door:not(:disabled):hover{transform:translateY(-4px)}
+.door:disabled{cursor:default;opacity:.55}
+.door .ic{font-size:3em;margin-bottom:auto;margin-top:10px}
+.door b{font-size:1.1em}
+.door small{color:var(--mut)}
+.door .st{font-weight:800;font-size:.9em}
+.door.open{opacity:1}
+.notes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.note{background:#F7EBC8;color:#3A2A08;border-radius:6px;padding:8px 12px;font-weight:800;transform:rotate(-2deg);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.room{border:2px solid var(--acc);border-radius:22px;padding:18px;background:linear-gradient(180deg,rgba(255,255,255,.03),transparent),var(--panel)}
+.roomhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.roomhead h2{flex:1;font-size:1.5em;color:var(--acc)}
+.gems{display:flex;gap:8px}
+.gem{width:28px;height:28px;transform:rotate(45deg);border:2px solid var(--acc);border-radius:6px;opacity:.35}
+.gem.on{background:var(--acc);opacity:1;box-shadow:0 0 14px var(--acc)}
+.q{font-size:1.25em;font-weight:700;line-height:1.4;margin:6px 0 14px}
+.q small{display:block;color:var(--mut);font-weight:600;font-size:.75em;margin-bottom:4px;letter-spacing:.06em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:#0F1420;font-weight:700;font-size:1.05em}
+.chip.sel{border-color:var(--acc);background:rgba(95,212,255,.12)}
+.chip.used{opacity:.4}
+.chip.ok{border-color:var(--mol)}.chip.no{border-color:var(--bad)}
+.seq{min-height:52px;margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px;border:2px dashed var(--line);border-radius:14px}
+.seq span{background:var(--acc);color:#071018;border-radius:10px;padding:8px 12px;font-weight:800}
+.seq em{color:var(--mut);font-style:normal}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{background:var(--acc);color:#071018;font-weight:900;padding:12px 22px}
+.btn.alt{background:#0F1420;color:var(--txt);border:1px solid var(--line);font-weight:700}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;display:none;line-height:1.45}
+.fb.good{display:block;background:rgba(126,240,168,.12);border:1px solid var(--mol)}
+.fb.bad{display:block;background:rgba(255,95,109,.12);border:1px solid var(--bad)}
+.fb.info{display:block;background:rgba(255,201,77,.1);border:1px solid var(--ion)}
+.keypad{max-width:340px;margin:16px auto;text-align:center}
+.disp{font-size:2.4em;font-weight:900;letter-spacing:.4em;background:#05070C;border:2px solid var(--acc);border-radius:14px;padding:10px;margin-bottom:10px;font-variant-numeric:tabular-nums;min-height:72px}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button{padding:16px;font-size:1.4em;font-weight:800;background:#0F1420;border:1px solid var(--line)}
+.keys button:active{background:var(--acc);color:#071018}
+.end{text-align:center;padding:30px}
+.end h2{font-size:2.4em;font-weight:900}
+.stars{font-size:3em;color:var(--ion);letter-spacing:6px}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:sh .3s}
+@keyframes glow{0%,100%{box-shadow:0 0 0 rgba(255,201,77,0)}50%{box-shadow:0 0 30px rgba(255,201,77,.6)}}
+.door.next{animation:glow 1.6s infinite;border-color:var(--ion)}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔐 Кристалл <b>қашу бөлмесі</b></h1>
+  <span class="pill" id="hTime" hidden>⏱ 00:00</span>
+  <button class="icon" id="bigBtn">Үлкен</button>
+  <button class="icon" id="sndBtn">🔊</button>
+</header>
+<main>
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <div style="font-size:4em">🏛️</div>
+    <h2>Сен <span>Кристалл сарайында</span> қамалып қалдың!</h2>
+    <p>Сарайдан шығу үшін төрт бөлменің есігін аш: <b style="color:var(--at)">атомдық</b>, <b style="color:var(--mol)">молекулалық</b>, <b style="color:var(--ion)">иондық</b> және <b style="color:var(--met)">металдық</b>. Әр бөлмеде 3 жұмбақ бар — әрқайсысы кодтың бір цифрын береді. Кодты теріп, келесі бөлмеге өт!</p>
+    <p>Қате жауап: <b>+15 секунд</b>. Кеңес: <b>+30 секунд</b>. Ең аз уақытта қашып шығуға тырыс!</p>
+    <button class="go" id="startBtn">Ойынды бастау ▶</button>
+  </div>
+</section>
+<section class="screen" id="sMap">
+  <h2 style="text-align:center;font-size:1.6em">Кристалл сарайының дәлізі</h2>
+  <p style="text-align:center;color:var(--mut);margin-top:6px">Есіктерді ретімен аш. Жарқырап тұрған есікке кір.</p>
+  <div class="doors" id="doors"></div>
+  <div class="notes" id="notes"></div>
+</section>
+<section class="screen" id="sRoom">
+  <div class="room" id="room">
+    <div class="roomhead"><h2 id="rTitle"></h2><div class="gems" id="gems"></div></div>
+    <div id="pz"></div>
+  </div>
+</section>
+<section class="screen" id="sEnd">
+  <div class="end">
+    <div style="font-size:4em">🌅</div>
+    <h2>Сен сарайдан қашып шықтың!</h2>
+    <div class="stars" id="stars"></div>
+    <p style="font-size:1.3em;margin:10px 0">Уақыт: <b id="eTime"></b> · Қате: <b id="eErr"></b> · Кеңес: <b id="eHint"></b></p>
+    <div class="notes" id="eNotes"></div>
+    <p style="color:var(--mut);margin:16px auto;max-width:640px;line-height:1.5">Есіңде болсын: атомдық тор — өте қатты және қиын балқиды; молекулалық — жұмсақ, оңай балқиды; иондық — қатты, бірақ морт, ерітіндісі ток өткізеді; металдық — жылтыр, созылғыш, ток өткізеді.</p>
+    <button class="go" id="againBtn">Қайта ойнау ↺</button>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var ROOMS=[
+ {k:"at",n:"Атомдық зал",ic:"💎",c:"#5FD4FF",pz:[
+  {t:"sel",q:"Атомдық кристалдық торы бар заттардың барлығын таңда.",items:[["алмаз",1],["графит",1],["кремний",1],["кварц SiO₂",1],["мұз",0],["NaCl",0],["мыс",0],["йод",0]],d:4,why:"Атомдық торлы заттар: алмаз, графит, кремний, кварц — 4 зат. Кілт цифры: 4.",hint:"Ең қатты әрі ең қиын балқитын заттарды іздe. Олар 4."},
+  {t:"one",q:"Алмаз бен графит — бір элементтің түрлері. Қай элемент?",opts:["C — көміртек","Si — кремний","B — бор","O — оттек"],a:0,d:6,why:"Алмаз да, графит те көміртектен (C) тұрады. Көміртектің реттік нөмірі — 6. Кілт цифры: 6.",hint:"Қарындаш грифелі мен ең қатты асыл тас — екеуі де органикалық заттардың негізгі элементі."},
+  {t:"ord",q:"Заттарды балқу температурасының өсу ретімен орналастыр.",items:[["кремний",1410],["кварц SiO₂",1713],["алмаз",3500],["графит",3700]],d:3,why:"Кремний (1410 °C) → кварц (1713 °C) → алмаз (≈3500 °C) → графит (≈3700 °C). Алмаз ≈ 3500 °C-ның бірінші цифры — 3.",hint:"Ең төмен температура — кремнийде, ең жоғарысы — графитте."}]},
+ {k:"mol",n:"Молекулалық зертхана",ic:"🧊",c:"#7EF0A8",pz:[
+  {t:"sel",q:"Молекулалық кристалдық торы бар заттардың барлығын таңда.",items:[["мұз",1],["құрғақ мұз CO₂",1],["йод",1],["қант",1],["нафталин",1],["алмаз",0],["KCl",0],["темір",0]],d:5,why:"Молекулалық торлы заттар: мұз, құрғақ мұз, йод, қант, нафталин — 5 зат. Кілт цифры: 5.",hint:"Жұмсақ, оңай балқитын немесе иісі бар (ұшқыш) заттарды таңда."},
+  {t:"ord",q:"Заттарды балқу (айдалу) температурасының өсу ретімен орналастыр.",items:[["құрғақ мұз CO₂",-78],["мұз",0],["нафталин",80],["йод",114],["қант",186]],d:0,why:"Құрғақ мұз (−78 °C) → мұз (0 °C) → нафталин (80 °C) → йод (114 °C) → қант (≈186 °C). Мұздың балқу температурасы 0 °C. Кілт цифры: 0.",hint:"Құрғақ мұз минус температурада-ақ газға айналады."},
+  {t:"one",q:"Йодты қыздырғанда ол сұйыққа айналмай, бірден күлгін буға айналады. Бұл құбылыс қалай аталады?",opts:["Айдалу (сублимация)","Булану","Конденсация","Кристалдану"],a:0,d:2,why:"Қатты заттың сұйық күйді айналып өтіп, бірден газға айналуы — айдалу (сублимация). I₂ молекуласында 2 атом. Кілт цифры: 2.",hint:"Құрғақ мұз да дәл осылай жоғалып кетеді."}]},
+ {k:"ion",n:"Иондық шахта",ic:"🧂",c:"#FFC94D",pz:[
+  {t:"sel",q:"Иондық кристалдық торы бар заттардың барлығын таңда.",items:[["NaCl",1],["KCl",1],["CaO",1],["CaF₂",1],["алмаз",0],["қант",0],["алюминий",0],["CO₂",0]],d:4,why:"Иондық торлы заттар: NaCl, KCl, CaO, CaF₂ — типтік металл мен типтік бейметалдың қосылыстары. Кілт цифры: 4.",hint:"Металл + бейметалл қосылыстарын ізде."},
+  {t:"one",q:"NaCl кристалында әр Na⁺ ионын неше Cl⁻ ионы қоршап тұрады?",opts:["4","6","8","12"],a:1,d:6,why:"Ас тұзының текше торында әр Na⁺ ионын 6 Cl⁻ ионы қоршайды (және керісінше). Кілт цифры: 6.",hint:"Текшенің неше жағы бар? Әр жағынан бір көрші."},
+  {t:"ord",q:"Иондық заттарды балқу температурасының өсу ретімен орналастыр.",items:[["KCl",770],["NaCl",801],["CaF₂",1418],["CaO",2613]],d:8,why:"KCl (770 °C) → NaCl (801 °C) → CaF₂ (1418 °C) → CaO (2613 °C). NaCl 801 °C-ның бірінші цифры — 8.",hint:"Ас тұзы 801 °C-та балқиды, ал әк бәрінен қиын балқиды."}]},
+ {k:"met",n:"Металдық қойма",ic:"⚙️",c:"#FF86B4",pz:[
+  {t:"sel",q:"Металдық кристалдық торы бар заттарға тән қасиеттердің барлығын таңда.",items:[["металдық жылтыр",1],["созылғыштық",1],["ток өткізгіштік",1],["жылу өткізгіштік",1],["мортық",0],["ұшқыштық",0],["иісі бар",0]],d:4,why:"Металдарға тән 4 қасиет: жылтыр, созылғыш, ток пен жылуды жақсы өткізеді. Кілт цифры: 4.",hint:"Мыс сымды елестет: ол қандай?"},
+  {t:"one",q:"Металдық кристалдық торда атом-иондардың арасында не еркін қозғалады?",opts:["Бос (ортақ) электрондар","Молекулалар","Аниондар","Протондар"],a:0,d:1,why:"Металл атом-иондарының арасында бос электрондар («электрон газы») қозғалады — сондықтан металдар ток өткізеді. Электронның заряды −1. Кілт цифры: 1.",hint:"Ток — зарядталған бөлшектердің бағытталған қозғалысы."},
+  {t:"ord",q:"Металдарды балқу температурасының өсу ретімен орналастыр.",items:[["натрий",98],["алюминий",660],["мыс",1085],["темір",1538]],d:9,why:"Натрий (98 °C) → алюминий (660 °C) → мыс (1085 °C) → темір (1538 °C). Натрий 98 °C — кілт цифры: 9.",hint:"Натрий соншалықты жұмсақ, тіпті пышақпен кесіледі — ол оңай балқиды."}]}
+];
+var $=function(i){return document.getElementById(i)};
+var st={},snd=true,ac=null,tick=0;
+try{snd=localStorage.getItem("escSnd")!=="0";if(localStorage.getItem("escBig")==="1")document.body.classList.add("big")}catch(e){}
+$("sndBtn").textContent=snd?"🔊":"🔇";
+function beep(f,d,t){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["sStart","sMap","sRoom","sEnd"].forEach(function(s){$(s).classList.toggle("on",s===id)});$("hTime").hidden=!(id==="sMap"||id==="sRoom")}
+function secs(){return Math.round((Date.now()-st.t0)/1000)+st.pen}
+function fmt(s){var m=Math.floor(s/60),x=s%60;return(m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function map(){
+ show("sMap");var h="";
+ ROOMS.forEach(function(R,i){var open=i<st.done,next=i===st.done;
+  h+='<button class="door'+(open?" open":"")+(next?" next":"")+'" data-i="'+i+'" style="border-color:'+(open?R.c:next?"":"")+'"'+(next?"":" disabled")+'><span class="ic">'+R.ic+'</span><b style="color:'+R.c+'">'+R.n+'</b><span class="st">'+(open?"✓ Ашылды":next?"Кіру →":"🔒 Жабық")+'</span></button>'});
+ $("doors").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll(".door"),function(d){d.onclick=function(){if(!d.disabled)enter(+d.getAttribute("data-i"))}});
+ notes($("notes"));
+}
+function notes(el){var h="";ROOMS.forEach(function(R,i){if(st.codes[i])h+='<span class="note">'+R.ic+" код: "+st.codes[i]+"</span>"});el.innerHTML=h}
+function enter(i){st.r=i;st.p=0;st.dig=[];var R=ROOMS[i];document.documentElement.style.setProperty("--acc",R.c);$("rTitle").textContent=R.ic+" "+R.n;show("sRoom");puzzle()}
+function gems(){var h="";for(var k=0;k<3;k++)h+='<div class="gem'+(k<st.dig.length?" on":"")+'"></div>';$("gems").innerHTML=h}
+function fb(t,c){var e=$("fb");e.className="fb "+c;e.innerHTML=t}
+function wrong(t){st.err++;st.pen+=15;beep(170,.3,"square");$("room").classList.add("shake");setTimeout(function(){$("room").classList.remove("shake")},320);fb("✕ "+t+" <b>+15 с</b>","bad")}
+function solved(P){st.dig.push(P.d);gems();beep(660,.12);setTimeout(function(){beep(880,.16)},100);
+ fb("✓ Жұмбақ шешілді! "+P.why+'<br><b>Кодтың цифры: '+P.d+'</b>',"good");
+ $("acts").innerHTML='<button class="btn" id="contBtn">'+(st.p<2?"Келесі жұмбақ →":"Есік құлпына →")+'</button>';
+ $("contBtn").onclick=function(){if(st.p<2){st.p++;puzzle()}else keypad()};
+}
+function puzzle(){
+ gems();var P=ROOMS[st.r].pz[st.p],h='<div class="q"><small>Жұмбақ '+(st.p+1)+' / 3</small>'+P.q+'</div>';
+ if(P.t==="sel"){var it=shuffle(P.items.map(function(x,i){return i}));h+='<div class="chips">'+it.map(function(i){return '<button class="chip" data-i="'+i+'">'+P.items[i][0]+'</button>'}).join("")+'</div>'}
+ if(P.t==="one"){h+='<div class="chips">'+P.opts.map(function(o,i){return '<button class="chip" data-i="'+i+'">'+o+'</button>'}).join("")+'</div>'}
+ if(P.t==="ord"){var o=shuffle(P.items.map(function(x,i){return i}));h+='<div class="chips">'+o.map(function(i){return '<button class="chip" data-i="'+i+'">'+P.items[i][0]+'</button>'}).join("")+'</div><div class="seq" id="seq"><em>Ең төменінен бастап бас…</em></div>'}
+ h+='<div class="acts" id="acts">'+(P.t==="one"?"":'<button class="btn" id="chkBtn">Тексеру ✓</button>')+(P.t==="ord"?'<button class="btn alt" id="clrBtn">Тазалау ↺</button>':"")+'<button class="btn alt" id="hintBtn">Кеңес (+30 с)</button></div><div class="fb" id="fb"></div>';
+ $("pz").innerHTML=h;st.seq=[];st.locked=false;
+ var chips=document.querySelectorAll("#pz .chip");
+ Array.prototype.forEach.call(chips,function(c){c.onclick=function(){if(st.locked)return;var i=+c.getAttribute("data-i");
+  if(P.t==="sel"){c.classList.toggle("sel");beep(480,.05,"triangle")}
+  else if(P.t==="one"){if(i===P.a){st.locked=true;c.classList.add("ok");solved(P)}else{c.classList.add("no");c.disabled=true;wrong("Бұл дұрыс емес.")}}
+  else if(P.t==="ord"){if(c.classList.contains("used"))return;c.classList.add("used");st.seq.push(i);beep(420+st.seq.length*60,.06,"triangle");$("seq").innerHTML=st.seq.map(function(k,n){return "<span>"+(n+1)+". "+P.items[k][0]+"</span>"}).join("")}
+ }});
+ if($("chkBtn"))$("chkBtn").onclick=function(){if(st.locked)return;
+  if(P.t==="sel"){var ok=true,miss=0,extra=0;Array.prototype.forEach.call(chips,function(c){var i=+c.getAttribute("data-i"),s=c.classList.contains("sel");if(s&&!P.items[i][1])extra++;if(!s&&P.items[i][1])miss++});
+   if(!miss&&!extra){st.locked=true;Array.prototype.forEach.call(chips,function(c){if(c.classList.contains("sel"))c.classList.add("ok")});solved(P)}
+   else wrong((extra?extra+" артық таңдау":"")+(extra&&miss?", ":"")+(miss?miss+" зат жетіспейді":"")+".")}
+  if(P.t==="ord"){if(st.seq.length<P.items.length){fb("Барлық заттарды ретімен бас.","info");return}
+   var ok=st.seq.every(function(k,n){return n===0||P.items[k][1]>P.items[st.seq[n-1]][1]});
+   if(ok){st.locked=true;solved(P)}else{wrong("Рет дұрыс емес.");st.seq=[];Array.prototype.forEach.call(chips,function(c){c.classList.remove("used")});setTimeout(function(){if($("seq"))$("seq").innerHTML="<em>Қайтадан ең төменінен бастап бас…</em>"},50)}}
+ };
+ if($("clrBtn"))$("clrBtn").onclick=function(){if(st.locked)return;st.seq=[];Array.prototype.forEach.call(chips,function(c){c.classList.remove("used")});$("seq").innerHTML="<em>Ең төменінен бастап бас…</em>"};
+ $("hintBtn").onclick=function(){if(st.locked)return;st.hint++;st.pen+=30;fb("💡 "+P.hint+" <b>+30 с</b>","info")};
+}
+function keypad(){
+ var code=st.dig.join(""),entry="";
+ $("pz").innerHTML='<div class="q" style="text-align:center"><small>Есік құлпы</small>Жиналған цифрларды ретімен теріп, есікті аш!</div><div class="notes">'+st.dig.map(function(d,i){return '<span class="note">'+(i+1)+'-жұмбақ: '+d+'</span>'}).join("")+'</div><div class="keypad"><div class="disp" id="disp">_ _ _</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,"⌫",0,"✓"].map(function(k){return '<button data-k="'+k+'">'+k+'</button>'}).join("")+'</div></div><div class="fb" id="fb"></div>';
+ function upd(){$("disp").textContent=(entry+"___").slice(0,3).split("").join(" ")}
+ Array.prototype.forEach.call(document.querySelectorAll(".keys button"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");
+  if(k==="⌫")entry=entry.slice(0,-1);else if(k==="✓"){if(entry===code){openDoor(code);return}else{wrong("Код қате.");entry=""}}else if(entry.length<3){entry+=k;beep(500+(+k)*30,.05)}upd()}});
+}
+function openDoor(code){
+ st.codes[st.r]=code;st.done=Math.max(st.done,st.r+1);beep(523,.12);setTimeout(function(){beep(659,.12)},120);setTimeout(function(){beep(784,.12)},240);setTimeout(function(){beep(1046,.3)},360);
+ if(st.done>=ROOMS.length)return end();
+ fb("🔓 Есік ашылды! Дәлізге қайтып, келесі бөлмеге өт.","good");
+ setTimeout(map,1400);
+}
+function end(){
+ clearInterval(tick);var s=secs();show("sEnd");$("eTime").textContent=fmt(s);$("eErr").textContent=st.err;$("eHint").textContent=st.hint;
+ $("stars").textContent=s<480&&st.err<=2?"★★★":s<780?"★★☆":"★☆☆";notes($("eNotes"));
+}
+function start(){st={done:0,codes:[],err:0,hint:0,pen:0,t0:Date.now()};clearInterval(tick);tick=setInterval(function(){$("hTime").textContent="⏱ "+fmt(secs())},500);map()}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("bigBtn").onclick=function(){var on=document.body.classList.toggle("big");try{localStorage.setItem("escBig",on?"1":"0")}catch(e){}};
+$("sndBtn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";try{localStorage.setItem("escSnd",snd?"1":"0")}catch(e){}};
+window.__esc={st:function(){return st},R:ROOMS};
+})();
+</script>
+</body>
+</html>
