@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Электрон жұптары шеберханасы — Ковалентті байланыс</title>
+<style>
+:root{--bg:#0B1A2A;--panel:#12283F;--line:#24476B;--teal:#2EE6C5;--vio:#A98BFF;--amb:#FFC857;--red:#FF6B6B;--txt:#E6F1FF;--mut:#9DB4CF}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(1200px 700px at 70% -10%,#16385A 0%,transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+body.big{font-size:125%}
+header{display:flex;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:1.15em;font-weight:800;flex:1}
+header h1 b{color:var(--teal)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:.95em}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px}
+.btn{background:linear-gradient(135deg,var(--teal),#1BB5A0);color:#04211C;font-weight:800;padding:12px 22px;font-size:1.05em}
+.btn.alt{background:var(--panel);color:var(--txt);border:1px solid var(--line)}
+.btn.vio{background:linear-gradient(135deg,var(--vio),#7C5CFF);color:#120B2E}
+.btn:disabled{opacity:.45;cursor:default}
+.icon{background:var(--panel);border:1px solid var(--line);color:var(--txt);padding:8px 12px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.screen{display:none}.screen.on{display:block}
+.hero{text-align:center;padding:40px 10px}
+.hero h2{font-size:2.4em;font-weight:900;line-height:1.1}
+.hero h2 span{background:linear-gradient(90deg,var(--teal),var(--vio));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:1.15em;max-width:720px;margin:14px auto}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;max-width:900px;margin:24px auto;text-align:left}
+.rule{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.rule b{color:var(--amb);display:block;margin-bottom:6px;font-size:1.05em}
+.game{display:grid;grid-template-columns:1fr 330px;gap:16px}
+@media(max-width:860px){.game{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:10px;position:relative}
+.stage svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.task{font-size:1.2em;font-weight:700;padding:6px 10px 0}
+.task .f{color:var(--teal);font-size:1.3em}
+.side{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card h3{font-size:.85em;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.atomrow{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-weight:700}
+.atomrow:last-child{border-bottom:none}
+.ok{color:var(--teal)}.bad{color:var(--red)}.wait{color:var(--amb)}
+.msg{border-radius:14px;padding:12px 14px;font-weight:600;line-height:1.4;display:none}
+.msg.show{display:block}
+.msg.good{background:rgba(46,230,197,.12);border:1px solid var(--teal)}
+.msg.err{background:rgba(255,107,107,.12);border:1px solid var(--red)}
+.msg.info{background:rgba(255,200,87,.1);border:1px solid var(--amb)}
+.choices{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.choices button{flex:1;min-width:130px;padding:12px;background:#0E2236;border:2px solid var(--line);color:var(--txt);font-weight:700;border-radius:12px}
+.choices button:hover{border-color:var(--teal)}
+.prog{display:flex;gap:6px;flex-wrap:wrap}
+.prog i{width:22px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.d{background:var(--teal)}.prog i.c{background:var(--amb)}
+.legend{font-size:.92em;color:var(--mut);line-height:1.5}
+.legend span{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle;margin-right:4px}
+.final{text-align:center;padding:30px 10px}
+.final .stars{font-size:3em;letter-spacing:6px;color:var(--amb)}
+.table{max-width:760px;margin:20px auto;border-collapse:collapse;width:100%}
+.table td,.table th{border-bottom:1px solid var(--line);padding:8px;text-align:left}
+.bondhit{cursor:pointer}
+#svg > *:not(.bondhit){pointer-events:none}
+.bondhit:hover rect{stroke:var(--amb);stroke-opacity:.9}
+@keyframes pulse{0%,100%{opacity:.35}50%{opacity:.9}}
+.hintpulse{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.popin{animation:pop .35s ease-out}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚛ Электрон жұптары <b>шеберханасы</b></h1>
+  <span class="pill" id="hdrLvl" hidden>Деңгей 1/10</span>
+  <span class="pill" id="hdrScore" hidden>Ұпай 0</span>
+  <button class="icon" id="bigBtn" title="Проекторға арналған үлкен режим">Үлкен</button>
+  <button class="icon" id="sndBtn" title="Дыбыс">🔊</button>
+</header>
+<main>
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <h2>Молекуланы <span>ортақ электрон жұптарынан</span> құрастыр!</h2>
+    <p>Ковалентті байланыс — атомдардың <b>ортақ электрон жұптары</b> арқылы байланысуы. Әр атом сыртқы қабатын аяқтауы керек: сутек — 2 электрон, қалғандары — 8 электрон (октет).</p>
+    <div class="rules">
+      <div class="rule"><b>1. Байланысты басу</b>Атомдардың арасындағы аймақты бас: 1 рет — жай байланыс (1 жұп), 2 рет — қос (2 жұп), 3 рет — үш еселі (3 жұп), 4 рет — жою.</div>
+      <div class="rule"><b>2. Октетті тексер</b>Әр атомның жанындағы санауыш көрсетеді: 8/8 (сутекте 2/2) болса — жасыл.</div>
+      <div class="rule"><b>3. Байланыс түрі</b>Молекула дайын болған соң: байланыс полюссіз бе, полюсті ме — соны анықта.</div>
+    </div>
+    <button class="btn" id="startBtn">Бастау ▶</button>
+  </div>
+</section>
+
+<section class="screen" id="sGame">
+  <div class="game">
+    <div class="stage">
+      <div class="task" id="task"></div>
+      <svg id="svg" viewBox="0 0 800 520" aria-label="Молекула құрастыру алаңы"></svg>
+    </div>
+    <div class="side">
+      <div class="card"><h3>Прогресс</h3><div class="prog" id="prog"></div></div>
+      <div class="card"><h3>Атомдардың сыртқы қабаты</h3><div id="atomList"></div></div>
+      <div class="card legend">
+        <span style="background:var(--teal)"></span>ортақ жұп (байланыс)<br>
+        <span style="background:var(--vio)"></span>бөлінбеген жұп<br>
+        <span style="background:var(--amb)"></span>жұптаспаған электрон
+      </div>
+      <div class="msg" id="msg"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" id="checkBtn" style="flex:1">Тексеру ✓</button>
+        <button class="btn alt" id="hintBtn">Кеңес (−5)</button>
+        <button class="btn alt" id="resetBtn" title="Қайта бастау">↺</button>
+      </div>
+      <div id="polarBox" class="card" style="display:none">
+        <h3>Байланыс түрі қандай?</h3>
+        <div class="choices">
+          <button data-p="np">Ковалентті полюссіз</button>
+          <button data-p="p">Ковалентті полюсті</button>
+        </div>
+      </div>
+      <button class="btn vio" id="nextBtn" style="display:none">Келесі молекула →</button>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sEnd">
+  <div class="final">
+    <h2 style="font-size:2em">Шеберхана жұмысы аяқталды!</h2>
+    <div class="stars" id="stars"></div>
+    <p style="font-size:1.3em;margin:10px 0">Ұпай: <b id="endScore"></b></p>
+    <table class="table" id="sumTable"></table>
+    <button class="btn" id="againBtn">Қайта ойнау ↺</button>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var VAL={H:1,C:4,N:5,O:6,F:7,Cl:7};
+var COL={H:"#EAF2FF",C:"#5A6B80",N:"#4F7DFF",O:"#FF5C5C",F:"#8CE36B",Cl:"#3BD46F"};
+var LEVELS=[
+ {f:"H₂",name:"сутек",atoms:[["H",300,260],["H",500,260]],bonds:[[0,1,1]],polar:"np"},
+ {f:"Cl₂",name:"хлор",atoms:[["Cl",300,260],["Cl",500,260]],bonds:[[0,1,1]],polar:"np"},
+ {f:"HCl",name:"хлорсутек",atoms:[["H",300,260],["Cl",500,260]],bonds:[[0,1,1]],polar:"p"},
+ {f:"O₂",name:"оттек",atoms:[["O",300,260],["O",500,260]],bonds:[[0,1,2]],polar:"np"},
+ {f:"HF",name:"фторсутек",atoms:[["H",300,260],["F",500,260]],bonds:[[0,1,1]],polar:"p"},
+ {f:"H₂O",name:"су",atoms:[["O",400,230],["H",250,350],["H",550,350]],bonds:[[0,1,1],[0,2,1]],polar:"p"},
+ {f:"N₂",name:"азот",atoms:[["N",300,260],["N",500,260]],bonds:[[0,1,3]],polar:"np"},
+ {f:"NH₃",name:"аммиак",atoms:[["N",400,220],["H",240,330],["H",400,410],["H",560,330]],bonds:[[0,1,1],[0,2,1],[0,3,1]],polar:"p"},
+ {f:"CH₄",name:"метан",atoms:[["C",400,260],["H",400,100],["H",240,260],["H",560,260],["H",400,420]],bonds:[[0,1,1],[0,2,1],[0,3,1],[0,4,1]],polar:"p"},
+ {f:"CO₂",name:"көмірқышқыл газы",atoms:[["O",200,260],["C",400,260],["O",600,260]],bonds:[[0,1,2],[1,2,2]],polar:"p"}
+];
+var NOTE={
+ "H₂":"H–H: бір ортақ жұп. Атомдар бірдей, жұп ортада — полюссіз.",
+ "Cl₂":"Cl–Cl: бір ортақ жұп, әр хлорда 3 бөлінбеген жұп. Атомдар бірдей — полюссіз.",
+ "HCl":"H–Cl: ортақ жұп хлорға қарай ығысқан (ЭТ: Cl 3,0 > H 2,1) — полюсті. Хлорда δ⁻, сутекте δ⁺.",
+ "O₂":"O=O: екі ортақ жұп (қос байланыс). Атомдар бірдей — полюссіз.",
+ "HF":"H–F: фтор — ең электртеріс элемент (4,0), жұп фторға қатты ығысқан — полюсті.",
+ "H₂O":"H–O–H: екі жай байланыс, оттекте 2 бөлінбеген жұп. Жұптар оттекке ығысқан — полюсті.",
+ "N₂":"N≡N: үш ортақ жұп (үш еселі байланыс) — өте берік. Атомдар бірдей — полюссіз.",
+ "NH₃":"Азотта 3 ортақ жұп және 1 бөлінбеген жұп. Жұптар азотқа ығысқан — полюсті.",
+ "CH₄":"Көміртек 4 ортақ жұп түзеді (валенттілігі IV). C–H байланысы әлсіз полюсті.",
+ "CO₂":"O=C=O: екі қос байланыс, барлығы 4 ортақ жұп. C–O байланыстары полюсті."
+};
+var $=function(id){return document.getElementById(id)};
+var svg=$("svg"),NS="http://www.w3.org/2000/svg";
+var st={i:0,score:0,orders:[],tries:0,hints:0,phase:"build",log:[]};
+var snd=true,ac=null;
+try{snd=localStorage.getItem("kovSnd")!=="0";if(localStorage.getItem("kovBig")==="1")document.body.classList.add("big")}catch(e){}
+$("sndBtn").textContent=snd?"🔊":"🔇";
+function beep(f,d,t){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function good(){beep(660,.12);setTimeout(function(){beep(880,.18)},110)}
+function bad(){beep(180,.25,"square")}
+function el(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function show(id){["sStart","sGame","sEnd"].forEach(function(s){$(s).classList.toggle("on",s===id)});var g=id==="sGame";$("hdrLvl").hidden=!g;$("hdrScore").hidden=!g}
+function lvl(){return LEVELS[st.i]}
+function target(s){return s==="H"?1:8-VAL[s]}
+function sums(){var L=lvl(),s=L.atoms.map(function(){return 0});L.bonds.forEach(function(b,k){s[b[0]]+=st.orders[k];s[b[1]]+=st.orders[k]});return s}
+function draw(){
+ var L=lvl();svg.innerHTML="";
+ var defs=el("defs",{},svg);var gr=el("radialGradient",{id:"gl"},defs);el("stop",{offset:"0","stop-color":"#2EE6C5","stop-opacity":".25"},gr);el("stop",{offset:"1","stop-color":"#2EE6C5","stop-opacity":"0"},gr);
+ for(var x=40;x<800;x+=40)el("line",{x1:x,y1:0,x2:x,y2:520,stroke:"#1A3552","stroke-width":1},svg);
+ for(var y=40;y<520;y+=40)el("line",{x1:0,y1:y,x2:800,y2:y,stroke:"#1A3552","stroke-width":1},svg);
+ var s=sums();
+ // bonds
+ L.bonds.forEach(function(b,k){
+  var A=L.atoms[b[0]],B=L.atoms[b[1]],dx=B[1]-A[1],dy=B[2]-A[2],len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nx=-uy,ny=ux;
+  var mx=(A[1]+B[1])/2,my=(A[2]+B[2])/2,o=st.orders[k];
+  var g=el("g",{"class":"bondhit"},svg);
+  var ang=Math.atan2(dy,dx)*180/Math.PI;
+  var hit=el("rect",{x:-(len/2-50),y:-42,width:len-100,height:84,rx:20,fill:"rgba(255,255,255,0.02)",stroke:"#FFC857","stroke-opacity":o?0:.35,"stroke-dasharray":"6 6","stroke-width":2,transform:"translate("+mx+","+my+") rotate("+ang+")"},g);
+  if(st.hintOn&&o!==b[2])hit.setAttribute("class","hintpulse"),hit.setAttribute("stroke-opacity",".9");
+  for(var j=0;j<o;j++){
+   var off=(j-(o-1)/2)*18;
+   el("line",{x1:A[1]+ux*48+nx*off,y1:A[2]+uy*48+ny*off,x2:B[1]-ux*48+nx*off,y2:B[2]-uy*48+ny*off,stroke:"#2EE6C5","stroke-width":4,"stroke-linecap":"round","stroke-opacity":".55"},g);
+   [-9,9].forEach(function(d){el("circle",{cx:mx+ux*d+nx*off,cy:my+uy*d+ny*off,r:6.5,fill:"#2EE6C5",stroke:"#0B1A2A","stroke-width":2},g)});
+  }
+  if(!o){var t=el("text",{x:mx,y:my+6,"text-anchor":"middle",fill:"#FFC857","font-size":"18","font-weight":"700"},g);t.textContent="басыңыз";}
+  g.addEventListener("click",function(){if(st.phase!=="build")return;st.orders[k]=(st.orders[k]+1)%4;beep(420+st.orders[k]*120,.08,"triangle");st.hintOn=false;draw();list()});
+ });
+ // atoms
+ L.atoms.forEach(function(a,i){
+  var sym=a[0],x=a[1],y=a[2];
+  el("circle",{cx:x,cy:y,r:80,fill:"url(#gl)"},svg);
+  var done=(sym==="H"?s[i]===1:s[i]===target(sym));
+  el("circle",{cx:x,cy:y,r:42,fill:COL[sym],stroke:done?"#2EE6C5":"#24476B","stroke-width":done?5:3},svg);
+  var t=el("text",{x:x,y:y+12,"text-anchor":"middle","font-size":sym.length>1?"30":"34","font-weight":"900",fill:sym==="H"?"#0B1A2A":"#fff"},svg);t.textContent=sym;
+  // lone electrons around atom
+  var lone=VAL[sym]-s[i];if(lone<0)lone=0;
+  var dirs=[];L.bonds.forEach(function(b){if(b[0]===i||b[1]===i){var o=L.atoms[b[0]===i?b[1]:b[0]];dirs.push(Math.atan2(o[2]-y,o[1]-x))}});
+  var slots=[];for(var q=0;q<8;q++){var an=q*Math.PI/4-Math.PI/2;var free=dirs.every(function(d){var df=Math.abs(Math.atan2(Math.sin(an-d),Math.cos(an-d)));return df>0.9});if(free)slots.push(an)}
+  // prefer spread slots
+  var pairs=Math.floor(lone/2),single=lone%2,need=pairs+single,chosen=[];
+  if(slots.length){var step=slots.length/Math.max(need,1);for(var c=0;c<need;c++)chosen.push(slots[Math.floor(c*step)%slots.length])}
+  chosen.forEach(function(an,c){
+   var isPair=c<pairs,cx=x+Math.cos(an)*62,cy=y+Math.sin(an)*62,px=-Math.sin(an),py=Math.cos(an);
+   if(isPair){[-8,8].forEach(function(d){el("circle",{cx:cx+px*d,cy:cy+py*d,r:6,fill:"#A98BFF",stroke:"#0B1A2A","stroke-width":2},svg)})}
+   else el("circle",{cx:cx,cy:cy,r:6.5,fill:"#FFC857",stroke:"#0B1A2A","stroke-width":2},svg);
+  });
+ });
+}
+function list(){
+ var L=lvl(),s=sums(),h="",seen={};
+ L.atoms.forEach(function(a,i){var sym=a[0],tg=sym==="H"?2:8,cnt=sym==="H"?2*s[i]:2*s[i]+Math.max(VAL[sym]-s[i],0),over=s[i]>(sym==="H"?1:target(sym));
+  var cls=cnt===tg&&!over?"ok":over?"bad":"wait";
+  h+='<div class="atomrow"><span>'+sym+(L.atoms.filter(function(x){return x[0]===sym}).length>1?" ("+(seen[sym]=(seen[sym]||0)+1)+")":"")+' · валентті e⁻: '+VAL[sym]+'</span><span class="'+cls+'">'+cnt+'/'+tg+(over?" ✕":cnt===tg?" ✓":"")+'</span></div>'});
+ $("atomList").innerHTML=h;
+}
+function prog(){var h="";for(var k=0;k<LEVELS.length;k++)h+='<i class="'+(k<st.i?"d":k===st.i?"c":"")+'"></i>';$("prog").innerHTML=h;$("hdrLvl").textContent="Деңгей "+(st.i+1)+"/"+LEVELS.length;$("hdrScore").textContent="Ұпай "+st.score}
+function msg(t,c){var m=$("msg");m.className="msg show "+c;m.innerHTML=t}
+function load(){
+ var L=lvl();st.orders=L.bonds.map(function(){return 0});st.tries=0;st.hints=0;st.phase="build";st.hintOn=false;
+ $("task").innerHTML='Құрастыр: <span class="f">'+L.f+'</span> — '+L.name+' молекуласы';
+ $("msg").className="msg";$("polarBox").style.display="none";$("nextBtn").style.display="none";$("checkBtn").disabled=false;$("hintBtn").disabled=false;
+ draw();list();prog();
+}
+function check(){
+ if(st.phase!=="build")return;
+ var L=lvl(),ok=L.bonds.every(function(b,k){return st.orders[k]===b[2]});
+ st.tries++;
+ if(ok){good();st.phase="polar";$("checkBtn").disabled=true;$("hintBtn").disabled=true;
+  var pairs=L.bonds.reduce(function(a,b){return a+b[2]},0);
+  msg("Тамаша! Барлық атомның сыртқы қабаты аяқталды. Ортақ электрон жұптарының саны: <b>"+pairs+"</b>.","good");
+  $("polarBox").style.display="block";
+ }else{bad();
+  var s=sums(),probs=[];L.atoms.forEach(function(a,i){var tg=a[0]==="H"?1:target(a[0]);if(s[i]<tg)probs.push(a[0]+" атомына тағы "+(tg-s[i])+" ортақ жұп керек");else if(s[i]>tg)probs.push(a[0]+" атомында ортақ жұп артық")});
+  msg("Әлі дайын емес. "+(probs[0]||"")+(probs[1]?"; "+probs[1]:"")+".","err");
+ }
+}
+function polar(p){
+ if(st.phase!=="polar")return;var L=lvl(),right=p===L.polar;
+ var pts=Math.max(10,(right?100:60)-(st.tries-1)*15-st.hints*5);
+ st.score+=pts;st.log.push({f:L.f,pts:pts,right:right});
+ if(right){good();msg("Дұрыс! +"+pts+"<br>"+NOTE[L.f],"good")}else{bad();msg("Байланыс түрі қате (+"+pts+"). "+(L.polar==="np"?"Дұрыс жауап: <b>полюссіз</b>.":"Дұрыс жауап: <b>полюсті</b>.")+"<br>"+NOTE[L.f],"err")}
+ st.phase="done";$("polarBox").style.display="none";$("nextBtn").style.display="block";$("nextBtn").textContent=st.i===LEVELS.length-1?"Нәтижені көру →":"Келесі молекула →";prog();
+}
+function hint(){
+ if(st.phase!=="build")return;st.hints++;st.hintOn=true;draw();
+ var L=lvl(),k=L.bonds.findIndex(function(b,j){return st.orders[j]!==b[2]});
+ var b=L.bonds[k],A=L.atoms[b[0]][0],B=L.atoms[b[1]][0];
+ msg("Кеңес: "+A+" мен "+B+" арасында <b>"+["","1 ортақ жұп (жай байланыс)","2 ортақ жұп (қос байланыс)","3 ортақ жұп (үш еселі байланыс)"][b[2]]+"</b>. Жыпылықтаған байланысты бас.","info");
+}
+function end(){
+ show("sEnd");var max=LEVELS.length*100,r=st.score/max;
+ $("stars").textContent=r>.85?"★★★":r>.6?"★★☆":"★☆☆";$("endScore").textContent=st.score+" / "+max;
+ var h="<tr><th>Молекула</th><th>Байланыс түрі</th><th>Ұпай</th></tr>";st.log.forEach(function(l){h+="<tr><td><b>"+l.f+"</b></td><td>"+(l.right?'<span class="ok">дұрыс</span>':'<span class="bad">қате</span>')+"</td><td>"+l.pts+"</td></tr>"});
+ $("sumTable").innerHTML=h;beep(523,.15);setTimeout(function(){beep(659,.15)},150);setTimeout(function(){beep(784,.3)},300);
+}
+$("startBtn").onclick=function(){st.i=0;st.score=0;st.log=[];show("sGame");load()};
+$("againBtn").onclick=function(){st.i=0;st.score=0;st.log=[];show("sGame");load()};
+$("checkBtn").onclick=check;$("hintBtn").onclick=hint;
+$("resetBtn").onclick=function(){if(st.phase==="build"){st.orders=st.orders.map(function(){return 0});draw();list()}};
+$("nextBtn").onclick=function(){if(st.i<LEVELS.length-1){st.i++;load()}else end()};
+Array.prototype.forEach.call(document.querySelectorAll("#polarBox button"),function(b){b.onclick=function(){polar(b.getAttribute("data-p"))}});
+$("bigBtn").onclick=function(){var on=document.body.classList.toggle("big");try{localStorage.setItem("kovBig",on?"1":"0")}catch(e){}};
+$("sndBtn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";try{localStorage.setItem("kovSnd",snd?"1":"0")}catch(e){}};
+document.addEventListener("keydown",function(e){if(e.key==="Enter"){if($("sStart").classList.contains("on"))$("startBtn").click();else if(st.phase==="build")check();else if(st.phase==="done")$("nextBtn").click()}});
+window.__kov={st:st,L:LEVELS,polar:polar,check:check};
+})();
+</script>
+</body>
+</html>
