@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Элементтер аренасы — электртерістілік ойыны</title>
+<meta name="description" content="Электртерістілік тақырыбына арналған RPG ойын: элемент-чемпиондар электрон жұбын тартысады.">
+<style>
+:root{
+  --bg:#0F1330; --panel:#1A1F48; --panel2:#232a5e; --cyan:#3DE0FF; --mag:#FF3D8B; --volt:#FFE14D; --lime:#7CFF6B;
+  --text:#C9CEF2; --bad:#FF5A6E; --line:rgba(61,224,255,.18);
+  --font:"Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+html{font-size:16px;-webkit-text-size-adjust:100%}
+html.big{font-size:21px}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--text);background:var(--bg);
+  background-image:linear-gradient(rgba(61,224,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(61,224,255,.045) 1px,transparent 1px),
+  radial-gradient(ellipse at 20% 0%,rgba(61,224,255,.10),transparent 55%),radial-gradient(ellipse at 90% 100%,rgba(255,61,139,.10),transparent 55%);
+  background-size:32px 32px,32px 32px,100% 100%,100% 100%;background-attachment:fixed;overflow-x:hidden;line-height:1.4}
+h1,h2,h3{color:#fff;margin:0}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--volt);outline-offset:2px}
+.hidden{display:none!important}
+
+/* ---------- header ---------- */
+#top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;
+  background:rgba(15,19,48,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.5rem;font-weight:800;color:#fff;font-size:1.05rem;letter-spacing:.02em;white-space:nowrap;min-width:0}
+.brand svg{width:1.9rem;height:1.9rem;flex:none;filter:drop-shadow(0 0 6px rgba(255,225,77,.7))}
+.brand span{overflow:hidden;text-overflow:ellipsis}
+.hud{margin-left:auto;display:flex;align-items:center;gap:.7rem}
+.hud-crys{display:flex;gap:.15rem}
+.hud-crys svg{width:1.05rem;height:1.25rem;opacity:.22;transition:.4s}
+.hud-crys svg.on{opacity:1;filter:drop-shadow(0 0 5px var(--cyan))}
+.hud-score{font-weight:800;color:var(--volt);font-variant-numeric:tabular-nums;font-size:1.05rem;min-width:3.2rem;text-align:right;text-shadow:0 0 10px rgba(255,225,77,.5)}
+.hud-score small{font-size:.7rem;color:var(--text);font-weight:600;margin-right:.25rem}
+.tools{display:flex;gap:.4rem}
+.tbtn{background:var(--panel);border:1px solid var(--line);border-radius:.6rem;padding:.4rem .6rem;font-size:.85rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:.3rem;min-height:2.3rem}
+.tbtn:hover{border-color:var(--cyan)}
+.tbtn.on{background:var(--cyan);color:#0F1330}
+.tbtn svg{width:1.2rem;height:1.2rem}
+
+main{max-width:1100px;margin:0 auto;padding:1rem .9rem 3rem}
+.screen{display:none;animation:scrIn .45s ease}
+.screen.active{display:block}
+@keyframes scrIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+.panel{background:linear-gradient(180deg,rgba(35,42,94,.9),rgba(26,31,72,.95));border:1px solid var(--line);border-radius:1.1rem;padding:1.1rem;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.btn{border:0;border-radius:.9rem;padding:.8rem 1.4rem;font-weight:800;font-size:1.05rem;color:#0F1330;background:linear-gradient(135deg,var(--volt),#ffb84d);
+  box-shadow:0 4px 0 #b8860b,0 0 22px rgba(255,225,77,.35);transition:transform .12s,box-shadow .12s;min-height:2.9rem}
+.btn:hover{transform:translateY(-2px);box-shadow:0 6px 0 #b8860b,0 0 30px rgba(255,225,77,.55)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b8860b}
+.btn.blue{background:linear-gradient(135deg,var(--cyan),#3d8bff);box-shadow:0 4px 0 #1f6c9a,0 0 22px rgba(61,224,255,.35)}
+.btn.ghost{background:transparent;color:#fff;border:2px solid var(--line);box-shadow:none}
+.btn.ghost:hover{border-color:var(--cyan)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ---------- start ---------- */
+.hero-title{text-align:center;margin:.6rem 0 1.1rem}
+.hero-title h1{font-size:clamp(2rem,6vw,3.4rem);letter-spacing:.03em;line-height:1.05;
+  background:linear-gradient(90deg,var(--cyan),#fff 45%,var(--mag));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(61,224,255,.35))}
+.hero-title p{margin:.5rem auto 0;max-width:40rem;font-size:1.02rem}
+.kick{display:inline-block;font-size:.78rem;font-weight:800;letter-spacing:.14em;color:var(--volt);text-transform:uppercase;margin-bottom:.4rem}
+.champs{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:.8rem 0 1rem}
+.champ{position:relative;background:var(--panel);border:2px solid var(--line);border-radius:1rem;padding:.6rem .5rem .8rem;text-align:center;transition:transform .2s,border-color .2s,box-shadow .2s;overflow:hidden}
+.champ::before{content:"";position:absolute;inset:auto -20% -40% -20%;height:70%;background:radial-gradient(ellipse,var(--hc,#3DE0FF) 0,transparent 65%);opacity:.18;transition:.3s}
+.champ:hover{transform:translateY(-4px);border-color:var(--hc)}
+.champ.sel{border-color:var(--hc);box-shadow:0 0 0 2px var(--hc),0 0 30px color-mix(in srgb,var(--hc) 55%,transparent);transform:translateY(-4px)}
+.champ.sel::before{opacity:.45}
+.champ .av{height:8.5rem;display:flex;justify-content:center;position:relative}
+.champ .av svg{height:100%;width:auto;overflow:visible}
+.champ.sel .av svg{animation:bob 1.6s ease-in-out infinite}
+.champ h3{font-size:1rem;margin:.3rem 0 .15rem;position:relative}
+.champ .el{display:inline-block;font-size:.78rem;font-weight:800;color:#0F1330;background:var(--hc);border-radius:.4rem;padding:.05rem .4rem;position:relative}
+.champ p{font-size:.8rem;margin:.35rem 0 0;position:relative}
+.champ .check{position:absolute;top:.4rem;right:.4rem;width:1.5rem;height:1.5rem;border-radius:50%;background:var(--hc);color:#0F1330;font-weight:900;display:none;align-items:center;justify-content:center;font-size:.9rem;z-index:2}
+.champ.sel .check{display:flex}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.namerow{display:flex;gap:.7rem;align-items:stretch;flex-wrap:wrap;justify-content:center}
+.namerow input{flex:1 1 16rem;max-width:26rem;background:#0F1330;border:2px solid var(--line);border-radius:.9rem;color:#fff;font:inherit;font-size:1.1rem;padding:.7rem 1rem;min-height:2.9rem}
+.namerow input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 16px rgba(61,224,255,.35)}
+.hint{min-height:1.4rem;text-align:center;color:var(--mag);font-weight:700;margin-top:.5rem}
+.rules{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.1rem}
+.rule{background:rgba(15,19,48,.55);border:1px solid var(--line);border-radius:.9rem;padding:.8rem}
+.rule b{color:#fff;display:block;margin-bottom:.25rem}
+.rule p{margin:0;font-size:.9rem}
+.cont{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;background:rgba(124,255,107,.08);border:1px solid rgba(124,255,107,.35);border-radius:1rem;padding:.6rem 1rem;margin-bottom:.9rem}
+.cont .mini{width:2.6rem;height:3rem}
+.cont .mini svg{width:100%;height:100%}
+
+/* ---------- map ---------- */
+.maphead{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;margin-bottom:.9rem}
+.maphead .me{display:flex;align-items:center;gap:.6rem}
+.maphead .me .mini{width:3.2rem;height:3.8rem}
+.maphead .me .mini svg{width:100%;height:100%}
+.maphead h2{font-size:1.5rem}
+.maphead .sub{font-size:.9rem}
+.maphead .acts{margin-left:auto;display:flex;gap:.5rem;flex-wrap:wrap}
+.maphead .acts .btn{font-size:.9rem;padding:.55rem 1rem;min-height:2.5rem}
+.zones{display:grid;grid-template-columns:repeat(2,1fr);gap:.9rem}
+.zone{position:relative;display:block;text-align:left;border:2px solid var(--line);border-radius:1.1rem;padding:0;overflow:hidden;background:var(--panel);min-height:12rem;transition:transform .2s,border-color .2s,box-shadow .2s}
+.zone:hover{transform:translateY(-3px);border-color:var(--zc);box-shadow:0 0 28px color-mix(in srgb,var(--zc) 40%,transparent)}
+.zone .scene{position:absolute;inset:0}
+.zone .scene svg{width:100%;height:100%;display:block}
+.zone .zinfo{position:relative;z-index:1;padding:.8rem .9rem;display:flex;flex-direction:column;height:100%;min-height:12rem;background:linear-gradient(180deg,rgba(15,19,48,.0) 0%,rgba(15,19,48,.15) 40%,rgba(15,19,48,.88) 100%)}
+.zone .znum{font-size:.72rem;font-weight:800;letter-spacing:.12em;color:var(--zc);text-transform:uppercase;text-shadow:0 1px 3px #000}
+.zone h3{font-size:1.3rem;text-shadow:0 2px 6px #000;margin:.1rem 0 auto}
+.zone .chips{display:flex;flex-wrap:wrap;gap:.25rem;margin:.6rem 0 .4rem}
+.chip{font-size:.78rem;font-weight:800;background:rgba(15,19,48,.75);border:1px solid var(--zc,var(--line));color:#fff;border-radius:.45rem;padding:.08rem .42rem}
+.zone .zfoot{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.85rem}
+.stars{color:rgba(255,255,255,.22);letter-spacing:.08em;font-size:1.1rem;white-space:nowrap}
+.stars .on{color:var(--volt);text-shadow:0 0 8px rgba(255,225,77,.8)}
+.zone .zcrys{position:absolute;top:.6rem;right:.6rem;z-index:2;width:2rem;height:2.4rem;opacity:.3;filter:grayscale(1)}
+.zone.done .zcrys{opacity:1;filter:drop-shadow(0 0 8px var(--cyan));animation:bob 2s ease-in-out infinite}
+.zone .zcrys svg{width:100%;height:100%}
+.bossgate{grid-column:1/-1;--zc:var(--mag);min-height:9rem}
+.bossgate .zinfo{min-height:9rem;flex-direction:row;align-items:center;gap:1rem;background:linear-gradient(90deg,rgba(15,19,48,.9),rgba(15,19,48,.35))}
+.bossgate .bmini{width:6.5rem;height:7.5rem;flex:none}
+.bossgate .bmini svg{width:100%;height:100%}
+.bossgate.locked{filter:saturate(.35);opacity:.8}
+.bossgate.locked:hover{transform:none;box-shadow:none;border-color:var(--line)}
+.bossgate.open{animation:gatePulse 1.8s ease-in-out infinite}
+@keyframes gatePulse{0%,100%{box-shadow:0 0 0 rgba(255,61,139,0)}50%{box-shadow:0 0 34px rgba(255,61,139,.55)}}
+.lock{display:inline-flex;align-items:center;gap:.3rem;font-weight:700;font-size:.9rem;color:#fff;background:rgba(0,0,0,.4);border-radius:.5rem;padding:.2rem .5rem;margin-top:.4rem}
+
+/* ---------- arena ---------- */
+.arena{position:relative;border-radius:1.2rem;overflow:hidden;border:2px solid var(--line);min-height:15rem;background:#0b0e26}
+.arena .scene{position:absolute;inset:0}
+.arena .scene svg{width:100%;height:100%;display:block}
+.arena::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,19,48,.15),rgba(15,19,48,.55));pointer-events:none}
+.atitle{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:.5rem;padding:.55rem .8rem 0;font-weight:800;color:#fff;text-shadow:0 2px 6px #000}
+.atitle .zn{font-size:1rem}
+.atitle .vs{font-size:.8rem;color:var(--volt);letter-spacing:.1em}
+.fighters{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:space-between;gap:.4rem;padding:.2rem .8rem .3rem}
+.fighter{flex:0 0 auto;width:8.5rem;display:flex;flex-direction:column;align-items:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.fighter .av{height:7.6rem;width:100%;display:flex;justify-content:center;align-items:flex-end}
+.fighter .av svg{height:100%;width:auto;overflow:visible}
+.fighter.foe .av svg{transform:scaleX(1)}
+.fighter .fname{font-size:.8rem;font-weight:800;color:#fff;text-align:center;text-shadow:0 1px 4px #000;margin-top:.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fighter.me.pull{transform:translateX(-10px) rotate(-6deg)}
+.fighter.foe.pull{transform:translateX(10px) rotate(6deg)}
+.fighter.hurt{animation:hurt .45s}
+@keyframes hurt{0%,100%{transform:none;filter:none}20%{transform:translateX(-8px);filter:brightness(2) saturate(2) hue-rotate(-30deg)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.ropezone{position:relative;flex:1 1 auto;height:7.6rem;min-width:6rem}
+.rope{position:absolute;left:-1rem;right:-1rem;top:58%;height:.55rem;transform:translateY(-50%);border-radius:.4rem;
+  background:repeating-linear-gradient(60deg,#e6c48a 0 6px,#a77940 6px 12px);box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.rope.tug{animation:tug .5s ease}
+@keyframes tug{0%,100%{transform:translateY(-50%)}25%{transform:translateY(-70%) scaleY(1.2)}60%{transform:translateY(-35%)}}
+.midline{position:absolute;left:50%;top:22%;bottom:10%;border-left:2px dashed rgba(255,255,255,.5)}
+.goal{position:absolute;top:30%;bottom:16%;width:2px}
+.goal.l{left:7%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.goal.r{right:7%;background:var(--bad);box-shadow:0 0 8px var(--bad)}
+.pair{position:absolute;left:50%;top:58%;width:3.2rem;height:3.2rem;transform:translate(-50%,-50%);transition:left .75s cubic-bezier(.3,1.5,.5,1);z-index:3}
+.pair .core{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle,#fffbe0 0,#FFE14D 45%,rgba(255,225,77,.25) 70%,transparent 72%);box-shadow:0 0 22px #FFE14D,0 0 44px rgba(255,225,77,.5);animation:pulse 1.2s ease-in-out infinite}
+.pair .orb{position:absolute;inset:0;animation:spin 2.2s linear infinite}
+.pair .orb i{position:absolute;width:.62rem;height:.62rem;border-radius:50%;background:#fff6a8;box-shadow:0 0 10px #FFE14D,0 0 3px #fff}
+.pair .orb i:nth-child(1){top:-2px;left:calc(50% - .31rem)}
+.pair .orb i:nth-child(2){bottom:-2px;left:calc(50% - .31rem)}
+.pair .lbl{position:absolute;top:-1.15rem;left:50%;transform:translateX(-50%);font-size:.68rem;font-weight:800;color:var(--volt);white-space:nowrap;text-shadow:0 1px 3px #000}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+.dots{position:relative;z-index:2;display:flex;justify-content:center;gap:.45rem;padding:.1rem 0 .6rem}
+.dots i{width:.9rem;height:.9rem;border-radius:50%;background:rgba(255,255,255,.18);border:2px solid rgba(255,255,255,.35);transition:.3s}
+.dots i.cur{border-color:var(--volt);box-shadow:0 0 10px var(--volt)}
+.dots i.ok{background:var(--lime);border-color:var(--lime);box-shadow:0 0 10px var(--lime)}
+.dots i.bad{background:var(--bad);border-color:var(--bad)}
+.banner{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.banner span{font-size:clamp(2rem,7vw,3.6rem);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 0 20px var(--mag),0 0 40px var(--cyan);animation:bannerIn 1.5s ease forwards}
+@keyframes bannerIn{0%{transform:scale(2.4);opacity:0}20%{transform:scale(1);opacity:1}75%{transform:scale(1);opacity:1}100%{transform:scale(.8);opacity:0}}
+
+/* element tile */
+.tile{--c:#8a90c0;position:relative;width:4.4rem;height:4.8rem;border-radius:.7rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.25)),#141a44;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--c) 20%,transparent);flex:none}
+.tile b{font-size:1.6rem;line-height:1;color:#fff;text-shadow:0 0 10px var(--c)}
+.tile small{font-size:.62rem;color:var(--text);margin-top:.12rem;max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile em{font-style:normal;font-size:.7rem;font-weight:800;color:var(--c);margin-top:.08rem}
+.tile.hide{--c:#8a90c0}
+.tile.lg{width:5rem;height:5.5rem}
+.tile.lg b{font-size:1.9rem}
+.fighter .tile{margin-top:-.6rem;width:3.7rem;height:4rem}
+.fighter .tile b{font-size:1.35rem}
+.fighter .tile small{display:none}
+
+/* ---------- question card ---------- */
+.qcard{margin-top:.9rem;position:relative}
+.qhead{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+.qnum{font-weight:800;color:#fff;font-size:.9rem}
+.qtag{font-size:.75rem;font-weight:800;letter-spacing:.06em;color:#0F1330;background:var(--cyan);border-radius:.45rem;padding:.12rem .5rem}
+.qstreak{margin-left:auto;font-size:.85rem;font-weight:800;color:var(--volt);opacity:0;transition:.3s}
+.qstreak.on{opacity:1;animation:pop .4s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.25)}100%{transform:scale(1)}}
+.qprompt{font-size:1.25rem;font-weight:700;color:#fff;margin:.1rem 0 .7rem;line-height:1.3}
+.qvis{display:flex;justify-content:center;margin:.2rem 0 .8rem}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem}
+.opts.tiles{grid-template-columns:repeat(2,minmax(0,13rem));justify-content:center}
+.opts.order{grid-template-columns:repeat(4,minmax(0,8.5rem));justify-content:center}
+.opts.order.n3{grid-template-columns:repeat(3,minmax(0,8.5rem))}
+.opts.one{grid-template-columns:1fr}
+.opt{position:relative;background:var(--panel2);border:2px solid var(--line);border-radius:.9rem;padding:.75rem .9rem;font-size:1.02rem;font-weight:700;color:#fff;text-align:left;
+  display:flex;align-items:center;gap:.6rem;min-height:3.3rem;transition:transform .12s,border-color .15s,background .15s,opacity .3s}
+.opt .k{flex:none;width:1.6rem;height:1.6rem;border-radius:.45rem;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--text)}
+.opt:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.opt.tileopt{flex-direction:column;justify-content:center;text-align:center;padding:.8rem .5rem}
+.opt.tileopt .k{position:absolute;top:.4rem;left:.4rem}
+.opt.tileopt .tile{width:5rem;height:5.5rem}
+.opt.tileopt .tile b{font-size:2rem}
+.opt .sub{font-size:.8rem;font-weight:600;color:var(--text)}
+.opt.picked{border-color:var(--volt)}
+.opt.ok{border-color:var(--lime);background:rgba(124,255,107,.16);box-shadow:0 0 22px rgba(124,255,107,.35)}
+.opt.bad{border-color:var(--bad);background:rgba(255,90,110,.16);animation:shake .4s}
+.opt.dim{opacity:.4}
+.opts.locked .opt{pointer-events:none}
+.opt .badge{position:absolute;top:-.55rem;right:-.55rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--volt);color:#0F1330;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px var(--volt);animation:pop .3s}
+.ordbar{display:flex;justify-content:center;gap:.6rem;margin-top:.8rem;flex-wrap:wrap}
+.ordbar .btn{font-size:.95rem;padding:.6rem 1.2rem;min-height:2.6rem}
+.ordhint{text-align:center;font-size:.9rem;margin:-.3rem 0 .7rem;color:var(--volt);font-weight:700}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+.shake{animation:shake .4s}
+
+.bondvis{text-align:center}
+.bondvis .formula{font-size:1.3rem;font-weight:800;color:var(--volt);margin-bottom:.4rem;text-shadow:0 0 10px rgba(255,225,77,.4)}
+.bvrow{display:flex;align-items:center;justify-content:center;gap:0}
+.bvbond{position:relative;width:7rem;height:.4rem;background:linear-gradient(90deg,rgba(255,255,255,.25),rgba(255,255,255,.6),rgba(255,255,255,.25));border-radius:.2rem}
+.bvpair{position:absolute;top:50%;left:50%;width:1.8rem;height:1.8rem;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.3,1.5,.5,1)}
+.bvpair i{position:absolute;top:50%;width:.6rem;height:.6rem;margin-top:-.3rem;border-radius:50%;background:var(--volt);box-shadow:0 0 10px var(--volt)}
+.bvpair i:first-child{left:0}.bvpair i:last-child{right:0}
+.dl{position:absolute;top:-1.3rem;font-weight:900;font-size:1.05rem;opacity:0;transition:opacity .4s .5s}
+.dl.show{opacity:1}
+.dl.neg{color:var(--mag);text-shadow:0 0 8px var(--mag)}
+.dl.pos{color:var(--cyan);text-shadow:0 0 8px var(--cyan)}
+.bvatom{position:relative}
+
+.fb{margin-top:.9rem;border-radius:1rem;padding:.8rem 1rem;border:2px solid;animation:fbIn .35s ease}
+.fb.ok{border-color:var(--lime);background:rgba(124,255,107,.09)}
+.fb.bad{border-color:var(--bad);background:rgba(255,90,110,.09)}
+.fb h4{margin:0 0 .3rem;font-size:1.15rem;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.fb.ok h4{color:var(--lime)} .fb.bad h4{color:var(--bad)}
+.fb h4 .pts{margin-left:auto;color:var(--volt);font-size:1rem}
+.fb p{margin:.2rem 0;font-size:1rem}
+.fb .right{color:#fff;font-weight:700}
+.fb .nx{display:flex;justify-content:flex-end;margin-top:.6rem}
+@keyframes fbIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hi{color:var(--volt);font-weight:800}
+.mg{color:var(--mag);font-weight:800}
+.cy{color:var(--cyan);font-weight:800}
+
+/* ---------- boss ---------- */
+.bossarena .fighters{align-items:flex-end}
+.bossarena .fighter.me{width:8rem}
+.bosswrap{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-end;max-width:24rem}
+.hpbox{width:100%;max-width:19rem;margin-bottom:.3rem}
+.hpname{display:flex;justify-content:space-between;font-weight:800;color:#fff;font-size:.88rem;text-shadow:0 1px 4px #000;gap:.4rem}
+.hpname span:last-child{color:var(--mag)}
+.hpbar{display:flex;gap:3px;height:1rem;padding:3px;background:rgba(0,0,0,.55);border:1px solid rgba(255,61,139,.6);border-radius:.5rem;margin-top:.2rem}
+.hpbar i{flex:1;border-radius:.25rem;background:linear-gradient(180deg,#ff7aa9,var(--mag));box-shadow:0 0 8px var(--mag);transition:.4s}
+.hpbar i.gone{background:rgba(255,255,255,.08);box-shadow:none}
+.hpbar i.flash{animation:hpflash .6s}
+@keyframes hpflash{0%,50%{background:#fff;box-shadow:0 0 18px #fff}}
+.bossfig{height:12rem;align-self:center}
+.bossfig svg{height:100%;width:auto;overflow:visible}
+.bossfig.hit{animation:hurt .5s}
+.bossfig.dead{animation:bossDie 1.4s forwards}
+@keyframes bossDie{0%{transform:none;filter:none}30%{filter:brightness(3)}100%{transform:scale(.3) rotate(25deg);opacity:0;filter:brightness(4)}}
+.hearts{display:flex;gap:.2rem;justify-content:center;margin-top:.2rem}
+.hearts svg{width:1.2rem;height:1.1rem;transition:.3s}
+.hearts svg.lost{opacity:.2;filter:grayscale(1);transform:scale(.8)}
+.aura{animation:aura 2.4s ease-in-out infinite;transform-origin:100px 110px}
+@keyframes aura{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.5;transform:scale(1.06)}}
+.eyeglow{animation:blink 3s infinite}
+@keyframes blink{0%,92%,100%{opacity:1}95%{opacity:.1}}
+
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:60}
+#bolts{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:61}
+#flash{position:fixed;inset:0;pointer-events:none;z-index:59;background:#fff;opacity:0}
+#flash.go{animation:flash .45s ease}
+#flash.red{background:var(--mag)}
+@keyframes flash{0%{opacity:.55}100%{opacity:0}}
+.floater{position:fixed;z-index:62;pointer-events:none;font-weight:900;font-size:1.5rem;color:var(--volt);text-shadow:0 0 10px rgba(255,225,77,.8),0 2px 0 #000;animation:floatUp 1.1s ease-out forwards;transform:translate(-50%,-50%)}
+.floater.bad{color:var(--bad);text-shadow:0 0 10px rgba(255,90,110,.8),0 2px 0 #000}
+@keyframes floatUp{0%{opacity:0;margin-top:10px}15%{opacity:1}100%{opacity:0;margin-top:-70px}}
+.shakeall{animation:shakeall .45s}
+@keyframes shakeall{0%,100%{transform:none}15%{transform:translate(-9px,4px)}30%{transform:translate(8px,-5px)}45%{transform:translate(-6px,3px)}60%{transform:translate(5px,-2px)}80%{transform:translate(-2px,1px)}}
+
+/* ---------- modal ---------- */
+#modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:1rem;background:rgba(6,8,24,.72);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+#modal.show{display:flex}
+.mbox{width:100%;max-width:34rem;max-height:92vh;overflow:auto;text-align:center;animation:mIn .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mIn{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+.mbox h2{font-size:1.9rem;margin:.2rem 0 .4rem}
+.mbox p{margin:.35rem 0}
+.mbox .mbtns{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:1rem}
+.mbox .bigstars{font-size:2.6rem;letter-spacing:.1em}
+.mbox .bigstars span{display:inline-block;color:rgba(255,255,255,.18)}
+.mbox .bigstars span.on{color:var(--volt);text-shadow:0 0 16px var(--volt);animation:starIn .6s backwards}
+@keyframes starIn{0%{transform:scale(0) rotate(-90deg)}70%{transform:scale(1.4)}100%{transform:none}}
+.mcrys{width:5rem;height:6rem;margin:0 auto;animation:crysIn 1s cubic-bezier(.3,1.6,.5,1)}
+.mcrys svg{width:100%;height:100%;filter:drop-shadow(0 0 16px var(--cyan))}
+@keyframes crysIn{0%{transform:scale(0) rotate(-180deg)}100%{transform:none}}
+.entable{display:grid;grid-template-columns:repeat(auto-fill,minmax(4.4rem,1fr));gap:.45rem;margin:.7rem 0;justify-items:center}
+.entable .tile{width:4.2rem;height:4.6rem}
+.rulebox{text-align:left;font-size:.92rem;background:rgba(15,19,48,.6);border-radius:.8rem;padding:.6rem .8rem;border:1px solid var(--line)}
+.rulebox p{margin:.25rem 0}
+
+/* ---------- certificate ---------- */
+.certwrap{display:flex;flex-direction:column;align-items:center;gap:1rem}
+#cert{position:relative;width:100%;max-width:56rem;padding:2rem 2rem 1.6rem;border-radius:1.2rem;text-align:center;color:#fff;
+  background:radial-gradient(ellipse at 50% 0%,rgba(61,224,255,.18),transparent 60%),radial-gradient(ellipse at 50% 100%,rgba(255,61,139,.16),transparent 60%),#141a44;
+  border:3px solid var(--volt);box-shadow:0 0 0 6px #141a44,0 0 0 8px var(--cyan),0 0 50px rgba(61,224,255,.35);overflow:hidden}
+#cert .corner{position:absolute;width:4rem;height:4rem;border:3px solid var(--mag)}
+#cert .c1{top:.7rem;left:.7rem;border-right:0;border-bottom:0}
+#cert .c2{top:.7rem;right:.7rem;border-left:0;border-bottom:0}
+#cert .c3{bottom:.7rem;left:.7rem;border-right:0;border-top:0}
+#cert .c4{bottom:.7rem;right:.7rem;border-left:0;border-top:0}
+#cert .ck{font-size:.85rem;letter-spacing:.35em;color:var(--cyan);font-weight:800}
+#cert h1{font-size:clamp(1.5rem,4.4vw,2.6rem);letter-spacing:.06em;margin:.4rem 0;color:var(--volt);text-shadow:0 0 18px rgba(255,225,77,.55)}
+#cert .awarded{font-size:.95rem;margin-top:.6rem}
+#cert .cname{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:900;margin:.2rem auto .3rem;padding:0 1rem .2rem;border-bottom:2px solid var(--cyan);display:inline-block;max-width:100%;word-break:break-word}
+#cert .why{max-width:38rem;margin:.6rem auto 0;font-size:1rem}
+#cert .crow{display:flex;justify-content:center;align-items:flex-end;gap:1.4rem;margin-top:1rem;flex-wrap:wrap}
+#cert .cav{width:6rem;height:7rem}
+#cert .cav svg{width:100%;height:100%}
+#cert .stat{min-width:7rem}
+#cert .stat b{display:block;font-size:1.7rem;color:#fff}
+#cert .stat span{font-size:.8rem;letter-spacing:.12em;color:var(--cyan);font-weight:800}
+#cert .stat .cstars{letter-spacing:.1em;line-height:1.1}
+#cert .stat .cstars span{font-size:2.2rem;letter-spacing:.05em;color:rgba(255,255,255,.2)}
+#cert .stat .cstars span.on{color:var(--volt);text-shadow:0 0 14px var(--volt)}
+#cert .praise{margin-top:.8rem;font-weight:700;color:var(--lime)}
+#cert .seal{position:absolute;right:2.2rem;bottom:2rem;width:5.5rem;height:5.5rem;opacity:.9}
+#cert .crys4{display:flex;justify-content:center;gap:.3rem;margin-top:.6rem}
+#cert .crys4 svg{width:1.5rem;height:1.8rem;filter:drop-shadow(0 0 6px var(--cyan))}
+.certbtns{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:center}
+
+/* ---------- responsive ---------- */
+@media (max-width:820px){
+  .champs{grid-template-columns:repeat(2,1fr)}
+  .rules{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  #top{padding:.4rem .5rem;gap:.35rem}
+  .brand span{display:none}
+  .hud{gap:.4rem}
+  .hud-score small{display:none}
+  .tbtn{padding:.35rem .45rem}
+  .tbtn .lbl{display:none}
+  main{padding:.7rem .55rem 2.5rem}
+  .champ .av{height:6.8rem}
+  .champ p{display:none}
+  .zones{grid-template-columns:1fr}
+  .zone,.zone .zinfo{min-height:9.5rem}
+  .bossgate .bmini{width:4.6rem;height:5.4rem}
+  .fighter{width:5.4rem}
+  .fighter .fname{white-space:normal;font-size:.68rem;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .atitle .vs{display:none}
+  html.big{font-size:18px}
+  .fighter .av{height:5.4rem}
+  .ropezone{height:5.4rem;min-width:4rem}
+  .fighter .tile{width:3rem;height:3.3rem}
+  .fighter .tile b{font-size:1.1rem}
+  .fighter .tile em{font-size:.6rem}
+  .pair{width:2.6rem;height:2.6rem}
+  .qprompt{font-size:1.08rem}
+  .opts{grid-template-columns:1fr}
+  .opts.tiles{grid-template-columns:repeat(2,1fr)}
+  .opts.order,.opts.order.n3{grid-template-columns:repeat(2,1fr)}
+  .opts.order.n3 .opt:last-child{grid-column:1/-1;justify-self:center;width:calc(50% - .3rem)}
+  .opt{font-size:.95rem;min-height:3rem}
+  .opt.tileopt .tile{width:4.2rem;height:4.6rem}
+  .bvbond{width:4.5rem}
+  .bossarena .fighter.me{width:5.6rem}
+  .bossfig{height:8rem}
+  .hpbox{max-width:13rem}
+  .hpname{font-size:.75rem}
+  #cert{padding:1.6rem 1rem 1.3rem}
+  #cert .seal{display:none}
+  #cert .corner{width:2.4rem;height:2.4rem}
+  .maphead .acts{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+/* ---------- print: only certificate ---------- */
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body{background:#fff!important;color:#111}
+  #top,#fx,#bolts,#flash,#modal,.certbtns,.screen:not(#scrCert){display:none!important}
+  main{padding:0;max-width:none}
+  #scrCert{display:block!important;animation:none}
+  #cert{background:#fff!important;color:#111;box-shadow:none;border:4px double #b8860b;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #cert h1{color:#b8860b;text-shadow:none}
+  #cert .cname,#cert .stat b{color:#111}
+  #cert .ck,#cert .stat span{color:#0a7ea6}
+  #cert .why,#cert .awarded{color:#333}
+  #cert .praise{color:#2e7d32}
+  #cert .stat .cstars span{color:#ccc}
+  #cert .stat .cstars span.on{color:#e0a800;text-shadow:none}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <div class="brand" aria-label="Элементтер аренасы">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#3DE0FF" stroke-width="2.5"/><ellipse cx="20" cy="20" rx="17" ry="6.5" fill="none" stroke="#FF3D8B" stroke-width="2" transform="rotate(35 20 20)"/><path d="M22 6 L13 22 H20 L17 34 L28 17 H21 Z" fill="#FFE14D"/></svg>
+    <span>Элементтер аренасы</span>
+  </div>
+  <div class="hud">
+    <div class="hud-crys" id="hudCrys" title="Электр кристалдары"></div>
+    <div class="hud-score"><small>Ұпай</small><span id="hudScore">0</span></div>
+  </div>
+  <div class="tools">
+    <button class="tbtn" id="btnBig" title="Проектор режимі" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12h8M12 8v8" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Үлкен</span></button>
+    <button class="tbtn" id="btnMute" title="Дыбыс" aria-label="Дыбыс"></button>
+  </div>
+</header>
+
+<main>
+  <!-- START -->
+  <section class="screen active" id="scrStart">
+    <div class="hero-title">
+      <span class="kick">Электртерістілік · 8-сынып</span>
+      <h1>Элементтер аренасы</h1>
+      <p>Элемент-чемпиондар ортақ <b class="hi">электрон жұбы</b> үшін арқан тартысады! Кімнің электртерістілігі жоғары болса — жұп соның жағына ауысады.</p>
+    </div>
+    <div id="contBox"></div>
+    <div class="panel">
+      <h2 style="font-size:1.25rem;text-align:center">1. Чемпионыңды таңда</h2>
+      <div class="champs" id="champs"></div>
+      <h2 style="font-size:1.25rem;text-align:center;margin-bottom:.6rem">2. Есіміңді жаз</h2>
+      <div class="namerow">
+        <input id="nameIn" type="text" maxlength="24" placeholder="Мысалы: Айбек" autocomplete="off" aria-label="Есімің">
+        <button class="btn" id="btnGo">Шайқасқа! ⚡</button>
+      </div>
+      <div class="hint" id="startHint"></div>
+      <div class="rules">
+        <div class="rule"><b>⚡ Арқан тартыс</b><p>Әр дұрыс жауап электрон жұбын <span class="cy">саған</span> қарай тартады, қате жауап — <span class="mg">қарсыласқа</span>.</p></div>
+        <div class="rule"><b>💎 Электр кристалы</b><p>4 аймақ, әрқайсысында 5 сұрақ. Кемінде 3 дұрыс жауап — жеңіс және кристалл!</p></div>
+        <div class="rule"><b>👑 Соңғы шайқас</b><p>4 кристалл жинасаң, <span class="mg">Фтор Императорымен</span> (ЭТ 4,0) шайқасасың.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="scrMap">
+    <div class="maphead">
+      <div class="me"><div class="mini" id="mapAv"></div><div><h2 id="mapName">Чемпион</h2><div class="sub" id="mapSub"></div></div></div>
+      <div class="acts">
+        <button class="btn ghost" id="btnRef">ЭТ кестесі</button>
+        <button class="btn ghost" id="btnNew">Жаңа ойын</button>
+      </div>
+    </div>
+    <div class="zones" id="zones"></div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="screen" id="scrBattle">
+    <div id="arena"></div>
+    <div class="panel qcard" id="qcard">
+      <div class="qhead"><span class="qnum" id="qNum"></span><span class="qtag" id="qTag"></span><span class="qstreak" id="qStreak"></span></div>
+      <div class="qprompt" id="qPrompt"></div>
+      <div class="qvis" id="qVis"></div>
+      <div id="qOpts"></div>
+      <div id="qFb"></div>
+    </div>
+  </section>
+
+  <!-- CERTIFICATE -->
+  <section class="screen" id="scrCert">
+    <div class="certwrap">
+      <div id="cert"></div>
+      <div class="certbtns">
+        <button class="btn" id="btnPrint">🖨 Басып шығару</button>
+        <button class="btn blue" id="btnCertMap">Картаға</button>
+        <button class="btn ghost" id="btnAgain">Қайта ойнау</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="modal" role="dialog" aria-modal="true"><div class="panel mbox" id="mbox"></div></div>
+<div id="flash"></div>
+<canvas id="fx"></canvas>
+<svg id="bolts" aria-hidden="true"></svg>
+
+<script>
+(function(){
+'use strict';
+/* ================= DATA ================= */
+const EL={
+ F:{n:'Фтор',en:4.0,p:2,g:17}, O:{n:'Оттек',en:3.5,p:2,g:16}, N:{n:'Азот',en:3.0,p:2,g:15}, Cl:{n:'Хлор',en:3.0,p:3,g:17},
+ Br:{n:'Бром',en:2.8,p:4,g:17}, I:{n:'Йод',en:2.5,p:5,g:17}, S:{n:'Күкірт',en:2.5,p:3,g:16}, C:{n:'Көміртек',en:2.5,p:2,g:14},
+ H:{n:'Сутек',en:2.1,p:1,g:0}, P:{n:'Фосфор',en:2.1,p:3,g:15}, B:{n:'Бор',en:2.0,p:2,g:13}, Si:{n:'Кремний',en:1.8,p:3,g:14},
+ Be:{n:'Бериллий',en:1.5,p:2,g:2}, Al:{n:'Алюминий',en:1.5,p:3,g:13}, Mg:{n:'Магний',en:1.2,p:3,g:2}, Li:{n:'Литий',en:1.0,p:2,g:1},
+ Ca:{n:'Кальций',en:1.0,p:4,g:2}, Na:{n:'Натрий',en:0.9,p:3,g:1}, K:{n:'Калий',en:0.8,p:4,g:1}, Rb:{n:'Рубидий',en:0.8,p:5,g:1},
+ Cs:{n:'Цезий',en:0.7,p:6,g:1}, Fr:{n:'Франций',en:0.7,p:7,g:1}
+};
+const T10=s=>Math.round(EL[s].en*10);
+const F10=d=>(d/10).toFixed(1).replace('.',',');
+const fmt=s=>F10(T10(s));
+const BT=['коваленттік полюссіз','коваленттік полюсті','иондық'];
+const btype=d=>d===0?0:(d<17?1:2);
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function enColor(s){
+  const t=Math.max(0,Math.min(1,(EL[s].en-0.7)/3.3));
+  const a=[61,224,255],b=[255,61,139];
+  return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')';
+}
+function tileHTML(s,o){
+  o=o||{};
+  const show=o.en!==false;
+  return '<div class="tile '+(o.cls||'')+(show?'':' hide')+'" style="--c:'+(show?enColor(s):'#8a90c0')+'"><b>'+s+'</b><small>'+EL[s].n+'</small><em>ЭТ '+(show?fmt(s):'?')+'</em></div>';
+}
+
+/* ---------- champions ---------- */
+const HEROES=[
+ {id:'O', name:'Оттек сиқыршысы', el:'O', c:'#FF3D8B', d:'ЭТ бойынша фтордан кейінгі екінші элементтің сиқыршысы.'},
+ {id:'Cl',name:'Хлор рыцары', el:'Cl', c:'#9BE15D', d:'Галогендер әскерінің батыл сардары. ЭТ 3,0.'},
+ {id:'N', name:'Азот мергені', el:'N', c:'#4F8BFF', d:'Ауаның 78 %-ы — оның әскері. ЭТ 3,0.'},
+ {id:'C', name:'Көміртек ұстасы', el:'C', c:'#FF9A3D', d:'Тіршілік молекулаларын соғатын шебер. ЭТ 2,5.'}
+];
+const heroById=id=>HEROES.find(h=>h.id===id)||HEROES[0];
+
+function heroSVG(id){
+  const shadow='<ellipse cx="60" cy="134" rx="36" ry="5" fill="#000" opacity=".4"/>';
+  const face=(cx,cy)=>'<circle cx="'+(cx-5.5)+'" cy="'+cy+'" r="2.3" fill="#1A1F48"/><circle cx="'+(cx+5.5)+'" cy="'+cy+'" r="2.3" fill="#1A1F48"/><circle cx="'+(cx-4.8)+'" cy="'+(cy-.8)+'" r=".8" fill="#fff"/><circle cx="'+(cx+6.2)+'" cy="'+(cy-.8)+'" r=".8" fill="#fff"/>';
+  const badge=(x,y,t,c)=>'<circle cx="'+x+'" cy="'+y+'" r="10" fill="#1A1F48" stroke="'+c+'" stroke-width="2.5"/><text x="'+x+'" y="'+(y+4.5)+'" text-anchor="middle" font-size="'+(t.length>1?11:13)+'" font-weight="900" fill="#fff" font-family="Arial,sans-serif">'+t+'</text>';
+  let g='';
+  if(id==='O'){
+    g=shadow+
+    '<rect x="96" y="40" width="5" height="94" rx="2" fill="#8B5A2B"/>'+
+    '<circle cx="98.5" cy="33" r="15" fill="#FF3D8B" opacity=".25" class="aura"/><circle cx="98.5" cy="33" r="10" fill="#FF3D8B"/><circle cx="95" cy="29" r="3.5" fill="#fff" opacity=".75"/>'+
+    '<path d="M60 54 L26 130 Q60 139 94 130 Z" fill="#B0174F"/><path d="M60 54 L47 131 L73 131 Z" fill="#7A1040" opacity=".55"/>'+
+    '<rect x="40" y="88" width="40" height="7" rx="3" fill="#FFE14D"/>'+
+    '<path d="M46 68 Q30 86 40 98" stroke="#B0174F" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="41" cy="99" r="5" fill="#FFD9B8"/>'+
+    '<path d="M75 68 Q92 66 96 52" stroke="#B0174F" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="97" cy="52" r="5" fill="#FFD9B8"/>'+
+    '<circle cx="60" cy="48" r="15" fill="#FFD9B8"/>'+
+    '<path d="M45 51 Q60 88 75 51 Q67 59 60 57 Q53 59 45 51Z" fill="#F1F1FF"/>'+ face(60,46)+
+    '<path d="M33 39 L66 0 L87 39 Z" fill="#5B1E9E"/><ellipse cx="60" cy="39" rx="31" ry="6" fill="#4A1580"/>'+
+    '<path d="M60 16 l2 4.5 4.5 1 -4.5 1.2 -2 4.5 -2-4.5 -4.5-1.2 4.5-1z" fill="#FFE14D"/><circle cx="70" cy="28" r="1.8" fill="#FFE14D"/>'+
+    badge(60,112,'O','#FF3D8B');
+  } else if(id==='Cl'){
+    g=shadow+
+    '<rect x="93" y="22" width="7" height="70" rx="2" fill="#E3EAFF"/><path d="M93 22 L96.5 12 L100 22Z" fill="#E3EAFF"/><rect x="85" y="90" width="23" height="5" rx="2" fill="#FFE14D"/><rect x="94" y="95" width="5" height="14" rx="2" fill="#8B5A2B"/>'+
+    '<rect x="45" y="108" width="12" height="25" rx="3" fill="#5A6A8A"/><rect x="63" y="108" width="12" height="25" rx="3" fill="#5A6A8A"/>'+
+    '<path d="M37 64 Q60 54 83 64 L80 114 L40 114 Z" fill="#8FA3C8"/><path d="M48 66 L72 66 L70 114 L50 114Z" fill="#7CC243"/>'+
+    '<path d="M80 70 Q94 82 96 100" stroke="#8FA3C8" stroke-width="10" fill="none" stroke-linecap="round"/>'+
+    '<path d="M60 26 Q63 6 84 6 Q72 14 67 28Z" fill="#9BE15D"/>'+
+    '<rect x="42" y="24" width="36" height="40" rx="16" fill="#AFC0E0"/><rect x="46" y="39" width="28" height="7" rx="3.5" fill="#1A1F48"/>'+
+    '<circle cx="54" cy="42.5" r="2" fill="#7CFF6B"/><circle cx="66" cy="42.5" r="2" fill="#7CFF6B"/><path d="M60 26 L60 38" stroke="#8FA3C8" stroke-width="2"/>'+
+    '<path d="M14 64 L46 64 L46 90 Q46 108 30 118 Q14 108 14 90Z" fill="#2E7D32" stroke="#9BE15D" stroke-width="3"/>'+
+    '<text x="30" y="96" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" font-family="Arial,sans-serif">Cl</text>';
+  } else if(id==='N'){
+    g=shadow+
+    '<g transform="rotate(18 82 66)"><rect x="76" y="40" width="13" height="44" rx="4" fill="#7A4A2A"/><path d="M79 40 l1.5-10 1.5 10z M84 40 l1.5-12 1.5 12z" fill="#E3EAFF"/><path d="M78 30 l3-4 3 4z M83 28 l3-4 3 4z" fill="#3DE0FF"/></g>'+
+    '<path d="M60 48 L28 131 Q60 139 92 131Z" fill="#20398A"/><path d="M60 60 L43 126 L77 126Z" fill="#4F7BFF"/>'+
+    '<rect x="46" y="92" width="28" height="6" rx="3" fill="#C48A4A"/>'+
+    '<path d="M48 70 Q34 74 26 80" stroke="#20398A" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="25" cy="80" r="5" fill="#FFD9B8"/>'+
+    '<path d="M27 26 Q2 80 27 134" stroke="#C48A4A" stroke-width="5" fill="none" stroke-linecap="round"/><line x1="27" y1="26" x2="27" y2="134" stroke="#E8E8FF" stroke-width="1.3"/>'+
+    '<path d="M40 52 Q36 18 60 12 Q84 18 80 52 Q70 62 60 62 Q50 62 40 52Z" fill="#20398A"/>'+
+    '<circle cx="60" cy="45" r="13" fill="#FFD9B8"/>'+ face(60,44)+
+    '<path d="M55 51 Q60 54 65 51" stroke="#1A1F48" stroke-width="1.6" fill="none" stroke-linecap="round"/>'+
+    '<path d="M46 36 Q60 24 74 36 Q60 30 46 36Z" fill="#162a6a"/>'+
+    badge(60,110,'N','#4F8BFF');
+  } else {
+    g=shadow+
+    '<path d="M30 70 Q60 56 90 70 L88 128 L32 128Z" fill="#3A3F5C"/><path d="M42 74 L78 74 L81 128 L39 128Z" fill="#8B5A2B"/>'+
+    '<path d="M36 74 Q24 92 34 104" stroke="#FFD9B8" stroke-width="12" fill="none" stroke-linecap="round"/>'+
+    '<g transform="rotate(-25 92 72)"><rect x="89" y="40" width="7" height="70" rx="3" fill="#8B5A2B"/><rect x="77" y="28" width="32" height="17" rx="3" fill="#6B7390"/><rect x="77" y="28" width="32" height="5" rx="2" fill="#9aa3c4"/></g>'+
+    '<path d="M84 74 Q96 76 94 92" stroke="#FFD9B8" stroke-width="12" fill="none" stroke-linecap="round"/>'+
+    '<circle cx="60" cy="48" r="16" fill="#FFD9B8"/>'+
+    '<path d="M44 50 Q60 84 76 50 Q68 60 60 58 Q52 60 44 50Z" fill="#2B2B2B"/>'+ face(60,46)+
+    '<path d="M50 41 L56 43 M70 41 L64 43" stroke="#2B2B2B" stroke-width="2.2" stroke-linecap="round"/>'+
+    '<path d="M43 42 Q60 22 77 42 L77 36 Q60 18 43 36Z" fill="#FF8A3D"/><path d="M77 38 l8 -4 -2 8z" fill="#FF8A3D"/>'+
+    badge(60,104,'C','#FF9A3D')+
+    '<circle cx="88" cy="128" r="2" fill="#FFE14D"/><circle cx="96" cy="122" r="1.5" fill="#FF8A3D"/>';
+  }
+  return '<svg viewBox="0 0 120 140" aria-hidden="true">'+g+'</svg>';
+}
+
+/* ---------- foes ---------- */
+function foeSVG(kind){
+  const shadow='<ellipse cx="60" cy="134" rx="34" ry="5" fill="#000" opacity=".4"/>';
+  const eyes=(y,col)=>'<ellipse cx="49" cy="'+y+'" rx="7" ry="6" fill="#fff"/><ellipse cx="71" cy="'+y+'" rx="7" ry="6" fill="#fff"/><circle cx="51" cy="'+(y+1)+'" r="3.2" fill="'+col+'"/><circle cx="69" cy="'+(y+1)+'" r="3.2" fill="'+col+'"/>'+
+    '<path d="M40 '+(y-9)+' L56 '+(y-4)+' M80 '+(y-9)+' L64 '+(y-4)+'" stroke="#1A1F48" stroke-width="3.5" stroke-linecap="round"/>';
+  let g='';
+  if(kind==='desert'){ // Cs sand djinn
+    g=shadow+'<path d="M60 26 Q98 34 90 76 Q86 102 62 110 Q76 120 60 134 Q40 130 52 118 Q28 104 30 76 Q24 34 60 26Z" fill="#E08A3C"/>'+
+      '<path d="M60 26 Q80 30 84 50 Q70 36 60 40Z" fill="#ffb066" opacity=".6"/>'+
+      '<path d="M36 40 Q26 20 34 12 Q36 26 44 32Z M84 40 Q94 20 86 12 Q84 26 76 32Z" fill="#B8601F"/>'+ eyes(58,'#1A1F48')+
+      '<path d="M48 80 L54 76 L60 80 L66 76 L72 80" stroke="#5a2a10" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'+
+      '<path d="M18 70 Q10 60 18 52 M102 70 Q110 60 102 52" stroke="#FFE14D" stroke-width="2" fill="none" opacity=".6"/>';
+  } else if(kind==='glacier'){ // iodine frost dragon
+    g=shadow+'<path d="M28 132 Q24 92 34 70 Q30 40 60 30 Q90 40 86 70 Q96 92 92 132Z" fill="#7B4BD6"/>'+
+      '<path d="M38 36 L30 8 L48 30Z M82 36 L90 8 L72 30Z" fill="#CDEBFF"/>'+
+      '<path d="M44 96 Q60 104 76 96 L74 128 L46 128Z" fill="#a98af0" opacity=".6"/>'+ eyes(60,'#3DE0FF')+
+      '<path d="M46 82 Q60 92 74 82" stroke="#2a1660" stroke-width="3" fill="none"/><path d="M52 84 l2 5 2-4 M64 85 l2 4 2-5" stroke="#fff" stroke-width="2" fill="none"/>'+
+      '<path d="M34 70 l-6 10 6-2z M86 70 l6 10 -6-2z" fill="#CDEBFF"/>';
+  } else if(kind==='tower'){ // boron stone guardian
+    g=shadow+'<rect x="30" y="34" width="60" height="98" rx="12" fill="#7A7F9E"/><rect x="30" y="34" width="60" height="12" rx="6" fill="#9aa0c2"/>'+
+      '<rect x="18" y="66" width="14" height="40" rx="6" fill="#676c8a"/><rect x="88" y="66" width="14" height="40" rx="6" fill="#676c8a"/>'+
+      '<path d="M40 100 L50 110 L44 120 M78 92 L70 104" stroke="#4d5170" stroke-width="2.5" fill="none"/>'+
+      '<rect x="40" y="54" width="40" height="12" rx="4" fill="#1A1F48"/><circle cx="50" cy="60" r="3.5" fill="#3DE0FF"/><circle cx="70" cy="60" r="3.5" fill="#3DE0FF"/>'+
+      '<path d="M40 50 L56 55 M80 50 L64 55" stroke="#1A1F48" stroke-width="3.5" stroke-linecap="round"/>'+
+      '<rect x="48" y="76" width="24" height="5" rx="2" fill="#1A1F48"/>';
+  } else { // sulfur lava golem
+    g=shadow+'<path d="M26 130 L30 70 Q28 36 60 30 Q92 36 90 70 L94 130Z" fill="#C9A800"/>'+
+      '<path d="M40 44 L52 60 L46 74 M80 46 L70 62 L76 80 M44 100 L56 110 L50 124 M78 100 L70 118" stroke="#FF5A1F" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+      '<path d="M40 44 L52 60 L46 74 M80 46 L70 62 L76 80" stroke="#FFE14D" stroke-width="1.2" fill="none"/>'+ eyes(62,'#FF3D1F')+
+      '<path d="M46 86 Q60 78 74 86 L70 92 L64 88 L60 93 L56 88 L50 92Z" fill="#3a1a00"/>'+
+      '<circle cx="44" cy="22" r="5" fill="#777" opacity=".5"/><circle cx="52" cy="12" r="7" fill="#888" opacity=".35"/>';
+  }
+  return '<svg viewBox="0 0 120 140" aria-hidden="true">'+g+'</svg>';
+}
+
+function bossSVG(){
+  return '<svg viewBox="0 0 200 230" aria-hidden="true">'+
+  '<circle cx="100" cy="110" r="96" fill="#FF3D8B" class="aura"/>'+
+  '<ellipse cx="100" cy="224" rx="70" ry="6" fill="#000" opacity=".45"/>'+
+  '<path d="M36 92 Q100 62 164 92 L184 222 Q100 232 16 222Z" fill="#5A0F3A"/>'+
+  '<path d="M60 90 Q100 76 140 90 L152 216 Q100 224 48 216Z" fill="#D9E86A"/>'+
+  '<path d="M100 82 L84 216 L116 216Z" fill="#b9c84a" opacity=".55"/>'+
+  '<path d="M62 98 Q34 80 30 52" stroke="#D9E86A" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="30" cy="48" r="9" fill="#E8D8FF"/>'+
+  '<path d="M138 98 Q166 80 170 52" stroke="#D9E86A" stroke-width="15" fill="none" stroke-linecap="round"/><circle cx="170" cy="48" r="9" fill="#E8D8FF"/>'+
+  '<path d="M30 40 L24 26 L33 34 L34 18 L38 34" stroke="#FFE14D" stroke-width="2.5" fill="none" stroke-linejoin="round"/>'+
+  '<path d="M170 40 L176 26 L167 34 L166 18 L162 34" stroke="#FFE14D" stroke-width="2.5" fill="none" stroke-linejoin="round"/>'+
+  '<rect x="74" y="112" width="52" height="58" rx="9" fill="#1A1F48" stroke="#FF3D8B" stroke-width="3.5"/>'+
+  '<text x="100" y="149" text-anchor="middle" font-size="32" font-weight="900" fill="#fff" font-family="Arial,sans-serif">F</text>'+
+  '<text x="100" y="164" text-anchor="middle" font-size="11" font-weight="800" fill="#FF3D8B" font-family="Arial,sans-serif">ЭТ 4,0</text>'+
+  '<circle cx="100" cy="64" r="27" fill="#E8D8FF"/>'+
+  '<path d="M78 70 Q100 118 122 70 Q112 82 100 80 Q88 82 78 70Z" fill="#F5F0FF"/>'+
+  '<path d="M84 58 L96 62 M116 58 L104 62" stroke="#3a1040" stroke-width="3.5" stroke-linecap="round"/>'+
+  '<g class="eyeglow"><ellipse cx="90" cy="66" rx="5" ry="3.4" fill="#FF3D8B"/><ellipse cx="110" cy="66" rx="5" ry="3.4" fill="#FF3D8B"/></g>'+
+  '<path d="M92 79 Q100 74 108 79" stroke="#3a1040" stroke-width="2.5" fill="none" stroke-linecap="round"/>'+
+  '<path d="M70 44 L74 14 L87 32 L100 6 L113 32 L126 14 L130 44Z" fill="#FFE14D" stroke="#b8860b" stroke-width="2"/>'+
+  '<circle cx="100" cy="30" r="5" fill="#FF3D8B"/><circle cx="82" cy="36" r="3.5" fill="#3DE0FF"/><circle cx="118" cy="36" r="3.5" fill="#3DE0FF"/>'+
+  '</svg>';
+}
+
+const CRYS='<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M10 0 L19 8 L10 24 L1 8Z" fill="#3DE0FF"/><path d="M10 0 L19 8 L10 9 L1 8Z" fill="#b8f4ff"/><path d="M10 9 L10 24 L19 8Z" fill="#1aa6d0"/><path d="M10 3 L13 8 L10 21Z" fill="#FFE14D" opacity=".75"/></svg>';
+const HEART='<svg viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 C-6 9 4 -4 12 5 C20 -4 30 9 12 21Z" fill="#FF3D8B"/><path d="M7 5 Q5 8 7 11" stroke="#fff" stroke-width="1.6" fill="none" opacity=".7"/></svg>';
+const SPK_ON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const SPK_OFF='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+/* ---------- scenes ---------- */
+let UID=0;
+function sceneSVG(theme){
+  const u='s'+(++UID);
+  const stars=n=>{let s='';for(let i=0;i<n;i++)s+='<circle cx="'+rnd(400)+'" cy="'+rnd(90)+'" r="'+(Math.random()*1.3+.4).toFixed(1)+'" fill="#fff" opacity="'+(Math.random()*.6+.2).toFixed(2)+'"/>';return s;};
+  let g='';
+  if(theme==='desert'){
+    g='<defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1240"/><stop offset=".7" stop-color="#6b2f45"/><stop offset="1" stop-color="#b8603a"/></linearGradient></defs>'+
+    '<rect width="400" height="200" fill="url(#'+u+')"/>'+stars(30)+'<circle cx="320" cy="48" r="22" fill="#FFE14D" opacity=".85"/><circle cx="320" cy="48" r="34" fill="#FFE14D" opacity=".15"/>'+
+    '<path d="M0 140 Q80 105 170 135 T400 125 V200 H0Z" fill="#a8582f"/><path d="M0 165 Q110 135 220 162 T400 155 V200 H0Z" fill="#7d3c22"/>'+
+    '<path d="M60 150 v-26 q0-6 5-6 q5 0 5 6 v26 M60 136 h-7 v-8 M70 132 h7 v-8" stroke="#3b1d14" stroke-width="5" fill="none" stroke-linecap="round"/>'+
+    '<g font-family="Arial" font-weight="900" fill="#FFE14D" opacity=".18" font-size="22"><text x="120" y="120">Na</text><text x="250" y="105">K</text><text x="350" y="150">Cs</text></g>';
+  } else if(theme==='glacier'){
+    g='<defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1a3d"/><stop offset="1" stop-color="#1f5d8a"/></linearGradient></defs>'+
+    '<rect width="400" height="200" fill="url(#'+u+')"/>'+stars(30)+
+    '<path d="M0 120 Q100 80 200 110 T400 90" stroke="#7CFF6B" stroke-width="10" fill="none" opacity=".12"/>'+
+    '<path d="M-10 200 L60 90 L110 150 L170 70 L240 160 L300 100 L360 150 L410 110 V200Z" fill="#8fd3f5" opacity=".55"/>'+
+    '<path d="M60 90 L75 115 L60 110 L48 112Z M170 70 L188 100 L170 95 L156 98Z M300 100 L314 122 L300 118 L288 120Z" fill="#fff" opacity=".9"/>'+
+    '<path d="M-10 200 L40 150 L90 185 L150 140 L220 190 L290 150 L340 185 L410 150 V200Z" fill="#cdeeff" opacity=".85"/>'+
+    '<g fill="#fff" opacity=".7"><circle cx="30" cy="40" r="1.6"/><circle cx="130" cy="60" r="1.4"/><circle cx="230" cy="30" r="1.8"/><circle cx="350" cy="50" r="1.5"/><circle cx="270" cy="75" r="1.2"/></g>'+
+    '<g font-family="Arial" font-weight="900" fill="#fff" opacity=".18" font-size="22"><text x="110" y="45">F</text><text x="210" y="60">Cl</text><text x="320" y="35">Br</text><text x="30" y="80">I</text></g>';
+  } else if(theme==='tower'){
+    g='<defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140c33"/><stop offset="1" stop-color="#3a2470"/></linearGradient></defs>'+
+    '<rect width="400" height="200" fill="url(#'+u+')"/>'+stars(34);
+    const syms=['F','O','N','C','B','Be','Li'];
+    for(let i=0;i<7;i++){
+      const y=22+i*24, w=70+i*10, x=200-w/2;
+      g+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="24" fill="'+(i%2?'#4b3592':'#56409f')+'" stroke="#2a1a5c" stroke-width="2"/>'+
+         '<rect x="'+(x+8)+'" y="'+(y+7)+'" width="9" height="11" rx="4" fill="#FFE14D" opacity=".8"/><rect x="'+(x+w-17)+'" y="'+(y+7)+'" width="9" height="11" rx="4" fill="#FFE14D" opacity=".8"/>'+
+         '<text x="200" y="'+(y+17)+'" text-anchor="middle" font-family="Arial" font-weight="900" font-size="13" fill="#fff" opacity=".55">'+syms[i]+'</text>';
+    }
+    g+='<path d="M165 22 L200 -4 L235 22Z" fill="#FF3D8B" opacity=".8"/><rect x="0" y="190" width="400" height="10" fill="#1d1240"/>';
+  } else {
+    g='<defs><linearGradient id="'+u+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1e0a1a"/><stop offset="1" stop-color="#5a1620"/></linearGradient><radialGradient id="'+u+'b" cx=".5" cy=".3" r=".5"><stop offset="0" stop-color="#ffcc33"/><stop offset="1" stop-color="#ff4d1f" stop-opacity="0"/></radialGradient></defs>'+
+    '<rect width="400" height="200" fill="url(#'+u+')"/>'+stars(18)+
+    '<circle cx="200" cy="70" r="80" fill="url(#'+u+'b)" opacity=".55"/>'+
+    '<path d="M40 200 L170 70 Q200 60 230 70 L360 200Z" fill="#2c1418"/>'+
+    '<path d="M172 72 Q200 84 228 72 L222 66 Q200 58 178 66Z" fill="#FF6A2A"/>'+
+    '<path d="M192 76 Q186 120 160 150 Q150 170 130 200 M208 76 Q214 130 250 160 Q262 180 270 200" stroke="#FF5A1F" stroke-width="5" fill="none" opacity=".9"/>'+
+    '<path d="M192 76 Q186 120 160 150 Q150 170 130 200 M208 76 Q214 130 250 160 Q262 180 270 200" stroke="#FFE14D" stroke-width="1.5" fill="none"/>'+
+    '<circle cx="190" cy="40" r="14" fill="#555" opacity=".4"/><circle cx="212" cy="22" r="18" fill="#666" opacity=".3"/><circle cx="235" cy="6" r="20" fill="#777" opacity=".2"/>'+
+    '<g font-family="Arial" font-weight="900" fill="#FFE14D" opacity=".22" font-size="20"><text x="40" y="60">δ⁺</text><text x="330" y="70">δ⁻</text><text x="300" y="130">Δ</text></g>';
+  }
+  return '<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+g+'</svg>';
+}
+
+/* ================= QUESTIONS ================= */
+const ALK=['Li','Na','K','Rb','Cs'], HAL=['F','Cl','Br','I'], PER2=['Li','Be','B','C','N','O','F'];
+const MIX=['F','O','N','Cl','Br','I','C','H','B','Si','Be','Mg','Li','Na','K','Cs','Al','S','P','Ca'];
+const sub=s=>s.replace(/(\d)/g,'<sub>$1</sub>');
+// delta pairs [a,b,formula]
+const D_ALK=[['Na','Cl','NaCl'],['K','Br','KBr'],['Li','Cl','LiCl'],['Cs','F','CsF'],['K','Cl','KCl'],['Na','Br','NaBr'],['Rb','Cl','RbCl'],['Li','F','LiF'],['Na','F','NaF'],['K','F','KF']];
+const D_HAL=[['H','Cl','HCl'],['H','Br','HBr'],['H','I','HI'],['Cl','Cl','Cl2'],['Br','Br','Br2'],['I','I','I2'],['I','Cl','ICl'],['Br','Cl','BrCl'],['Na','Cl','NaCl'],['K','Br','KBr'],['F','F','F2']];
+const D_PER=[['C','O','CO'],['N','O','NO'],['N','N','N2'],['O','O','O2'],['F','F','F2'],['Li','F','LiF'],['Li','O','Li2O'],['C','F','CF4'],['N','F','NF3'],['O','F','OF2'],['C','N','HCN (C–N)']];
+const D_BOND=[['O','H','H2O'],['N','H','NH3'],['C','H','CH4'],['H','Cl','HCl'],['S','H','H2S'],['C','S','CS2'],['P','H','PH3'],['Na','Cl','NaCl'],['K','Cl','KCl'],['Mg','O','MgO'],['Ca','O','CaO'],['Ca','F','CaF2'],['Mg','Cl','MgCl2'],['Al','Cl','AlCl3'],['S','O','SO2'],['C','O','CO2'],['Cl','Cl','Cl2'],['N','Cl','NCl3'],['H','H','H2']];
+// delta-minus bonds [a,b,where]
+const M_HAL=[['H','Cl','HCl'],['H','Br','HBr'],['H','I','HI'],['I','Cl','ICl'],['Br','Cl','BrCl'],['Cl','Cl','Cl2'],['Br','Br','Br2']];
+const M_PER=[['C','O','CO'],['N','O','NO'],['C','N','HCN'],['C','F','CF4'],['O','F','OF2'],['N','F','NF3'],['N','N','N2'],['B','F','BF3']];
+const M_BOND=[['O','H','H2O'],['N','H','NH3'],['C','H','CH4'],['S','H','H2S'],['C','Cl','CCl4'],['S','O','SO2'],['C','S','CS2'],['P','H','PH3'],['Si','O','SiO2'],['Al','Cl','AlCl3'],['H','Cl','HCl'],['O','O','O2']];
+const POLAR=[['H','Cl'],['O','H'],['C','H'],['N','H'],['C','O'],['C','F'],['H','Br'],['H','I'],['S','O'],['N','O'],['C','Cl'],['Al','Cl'],['O','F'],['S','H'],['N','F']];
+
+function reason(w,l){
+  const a=EL[w],b=EL[l];
+  if(a.g&&a.g===b.g) return 'бір топта жоғарыдан төмен қарай ЭТ кемиді, ал '+a.n+' жоғарырақ орналасқан';
+  if(a.p===b.p) return 'бір периодта солдан оңға қарай ЭТ артады, ал '+a.n+' оңырақ орналасқан';
+  return 'ЭТ мәні үлкен атом ортақ электрон жұбын өзіне күштірек тартады';
+}
+function genStronger(pool){
+  let a,b;
+  do{a=pick(pool);b=pick(pool);}while(a===b||T10(a)===T10(b));
+  const w=T10(a)>T10(b)?a:b, l=w===a?b:a;
+  return {key:'s'+[a,b].sort().join(), tag:'Кім күштірек?', type:'choice', layout:'tiles',
+    prompt:'Ортақ электрон жұбын қай атом өзіне күштірек тартады?',
+    opts:[a,b].map(s=>({html:tileHTML(s,{en:false}), ok:s===w, text:s+' ('+EL[s].n+')', sym:s})),
+    explain:'<b>'+w+'</b> (ЭТ '+fmt(w)+') &gt; <b>'+l+'</b> (ЭТ '+fmt(l)+'): '+reason(w,l)+'.'};
+}
+function genOrder(pool,n){
+  let items;
+  for(let t=0;t<60;t++){
+    items=shuffle(pool).slice(0,n);
+    if(new Set(items.map(T10)).size===n) break;
+  }
+  const asc=Math.random()<.6;
+  const sorted=items.slice().sort((x,y)=>asc?T10(x)-T10(y):T10(y)-T10(x));
+  return {key:'o'+items.slice().sort().join(), tag:'Ретпен қой', type:'order', items:shuffle(items), answer:sorted, asc,
+    prompt: asc?'Элементтерді электртерістілігі <span class="cy">артатын</span> ретпен бас: ең кішісінен бастап.'
+               :'Элементтерді электртерістілігі <span class="mg">кемитін</span> ретпен бас: ең үлкенінен бастап.',
+    explain:'Дұрыс реті: '+sorted.map(s=>'<b>'+s+'</b> ('+fmt(s)+')').join(asc?' &lt; ':' &gt; ')+'.'};
+}
+function deltaExplain(a,b){
+  const hi=T10(a)>=T10(b)?a:b, lo=hi===a?b:a, d=Math.abs(T10(a)-T10(b));
+  const r=d===0?'ΔЭТ = 0 → <b>коваленттік полюссіз</b> байланыс.':(d<17?'0 &lt; '+F10(d)+' &lt; 1,7 → <b>коваленттік полюсті</b> байланыс.':F10(d)+' ≥ 1,7 → <b>иондық</b> байланыс.');
+  return 'ΔЭТ = |'+fmt(hi)+' − '+fmt(lo)+'| = <span class="hi">'+F10(d)+'</span>. '+r;
+}
+function bondVis(a,b,formula,showEN,id){
+  return '<div class="bondvis" id="'+(id||'')+'"><div class="formula">'+sub(formula)+'</div><div class="bvrow">'+
+    '<div class="bvatom">'+tileHTML(a,{en:showEN})+'<span class="dl" data-s="a" style="left:50%;transform:translateX(-50%)"></span></div>'+
+    '<div class="bvbond"><span class="bvpair"><i></i><i></i></span></div>'+
+    '<div class="bvatom">'+tileHTML(b,{en:showEN})+'<span class="dl" data-s="b" style="left:50%;transform:translateX(-50%)"></span></div></div></div>';
+}
+function genDelta(list){
+  const [a,b,f]=pick(list);
+  const d=Math.abs(T10(a)-T10(b)), tp=btype(d);
+  const cands=[T10(a)+T10(b), d+5, d-5, d+3, d+10].filter(x=>x>0&&x!==d&&x<=60);
+  const d2=cands[rnd(Math.min(2,cands.length))];
+  const others=[0,1,2].filter(x=>x!==tp); const o1=pick(others);
+  const raw=[[d,tp],[d,o1],[d2,tp],[d2,o1]];
+  const opts=shuffle(raw).map(([dd,t])=>({html:'<span>ΔЭТ = <span class="hi">'+F10(dd)+'</span> · '+BT[t]+'</span>', ok:dd===d&&t===tp, text:'ΔЭТ = '+F10(dd)+' · '+BT[t]}));
+  return {key:'d'+f, tag:'ΔЭТ есебі', type:'choice', layout:'text',
+    prompt:'<span class="hi">'+sub(f)+'</span>: ΔЭТ-ті есептеп, байланыс түрін анықта.',
+    vis:bondVis(a,b,f,true), opts, explain:deltaExplain(a,b)};
+}
+function genMinus(list){
+  const [a,b,f]=pick(list);
+  const d=T10(a)-T10(b);
+  const neg=d>0?a:(d<0?b:null), pos=neg===a?b:a;
+  const opts=[
+    {html:'<span><b>'+a+'</b> атомында <span class="sub">('+EL[a].n.toLowerCase()+')</span></span>', ok:neg===a, text:a+' атомында'},
+    {html:'<span><b>'+b+'</b> атомында <span class="sub">('+EL[b].n.toLowerCase()+')</span></span>', ok:neg===b, text:b+' атомында'},
+    {html:'<span>Ешқайсысында: жұп ортада, байланыс полюссіз</span>', ok:neg===null, text:'ешқайсысында — байланыс полюссіз'}
+  ];
+  if(a===b){opts.splice(1,1);opts[0].html='<span><b>'+a+'</b> атомдарының бірінде</span>';opts[0].text=a+' атомдарының бірінде';}
+  const exp=neg?('<b>'+neg+'</b> (ЭТ '+fmt(neg)+') &gt; <b>'+pos+'</b> (ЭТ '+fmt(pos)+'): ортақ жұп '+neg+' атомына ығысады → <span class="mg">'+neg+' δ⁻</span>, <span class="cy">'+pos+' δ⁺</span>.')
+             :('ЭТ мәндері тең ('+fmt(a)+' = '+fmt(b)+'), ΔЭТ = 0: жұп дәл ортада, δ⁺ / δ⁻ зарядтар жоқ.');
+  return {key:'m'+f, tag:'δ⁻ қайда?', type:'choice', layout:'text', minus:{a,b,neg},
+    prompt:'<span class="hi">'+sub(f)+'</span>: '+a+'–'+b+' байланысында <span class="mg">δ⁻</span> заряд қай атомда болады?',
+    vis:bondVis(a,b,a+'–'+b,true,'bvMinus'), opts, explain:exp};
+}
+function genPolar(){
+  let set;
+  for(let t=0;t<80;t++){
+    set=shuffle(POLAR).slice(0,3);
+    const ds=set.map(([a,b])=>Math.abs(T10(a)-T10(b)));
+    const mx=Math.max(...ds);
+    if(ds.filter(x=>x===mx).length===1) break;
+  }
+  const ds=set.map(([a,b])=>Math.abs(T10(a)-T10(b))); const mx=Math.max(...ds);
+  const opts=set.map(([a,b],i)=>({html:'<span><b>'+a+'–'+b+'</b> <span class="sub">('+fmt(a)+' және '+fmt(b)+')</span></span>', ok:ds[i]===mx, text:a+'–'+b}));
+  const best=set[ds.indexOf(mx)];
+  return {key:'p'+set.map(x=>x.join('')).sort().join(), tag:'Ең полюсті', type:'choice', layout:'text',
+    prompt:'Қай байланыс <span class="mg">ең полюсті</span>? (ΔЭТ ең үлкен байланысты тап)', opts,
+    explain:'ΔЭТ: '+set.map(([a,b],i)=>a+'–'+b+' = '+F10(ds[i])).join('; ')+'. Ең үлкені — <b>'+best.join('–')+'</b>: жұп ең күшті ығысады.'};
+}
+const TB={
+ alk:[
+  {q:'IA топта (сілтілік металдар) жоғарыдан төмен қарай электртерістілік қалай өзгереді?',o:['Кемиді','Артады','Өзгермейді','Алдымен артады, сосын кемиді'],ex:'Li 1,0 → Na 0,9 → K 0,8 → Rb 0,8 → Cs 0,7: атом радиусы өседі, сыртқы электрон ядродан алыстайды, сондықтан ЭТ кемиді.'},
+  {q:'Неліктен цезийдің ЭТ (0,7) литийдің ЭТ-нен (1,0) кіші?',o:['Цезий атомының радиусы үлкен, сыртқы электрондар ядродан алыс','Цезийдің ядро заряды литийдікінен кіші','Цезий — бейметалл','Цезийде электрон қабаттары аз'],ex:'Цезийде 6 электрон қабаты бар, литийде — 2. Радиус үлкен болған сайын ядро ортақ электрон жұбын әлсіз тартады.'},
+  {q:'Сілтілік металдардың ЭТ мәндері қай аралықта жатыр?',o:['0,7 – 1,0','2,0 – 2,5','2,8 – 4,0','1,5 – 2,1'],ex:'Li 1,0; Na 0,9; K 0,8; Rb 0,8; Cs 0,7 — бәрі 2-ден әлдеқайда кіші, бұл типтік металдарға тән.'},
+  {q:'Натрий хлормен әрекеттескенде натрий атомы қандай заряд алады?',o:['Оң заряд (Na⁺)','Теріс заряд (Na⁻)','Заряд алмайды','Екі есе теріс заряд'],ex:'Na ЭТ 0,9, Cl ЭТ 3,0: ΔЭТ = 2,1 ≥ 1,7 — электрон хлорға толық өтеді, Na⁺ және Cl⁻ иондары түзіледі.'},
+  {q:'Қай сілтілік металдың ЭТ ең үлкен?',o:['Литий (1,0)','Натрий (0,9)','Калий (0,8)','Цезий (0,7)'],ex:'Литий топта ең жоғарыда орналасқан: радиусы ең кіші, сондықтан ЭТ ең үлкен — 1,0.'}
+ ],
+ hal:[
+  {q:'VIIA топта (галогендер) жоғарыдан төмен қарай ЭТ қалай өзгереді?',o:['Кемиді','Артады','Өзгермейді','Тек бромда күрт артады'],ex:'F 4,0 → Cl 3,0 → Br 2,8 → I 2,5: электрон қабаттары көбейіп, радиус өседі — тарту күші әлсірейді.'},
+  {q:'Галогендердің ішінде ЭТ ең үлкен элемент қайсы?',o:['Фтор','Хлор','Бром','Йод'],ex:'Фтордың ЭТ 4,0 — бұл барлық элементтердің ішіндегі ең үлкен мән.'},
+  {q:'Неліктен хлордың ЭТ (3,0) бромның ЭТ-нен (2,8) үлкен?',o:['Хлор атомының радиусы кіші, электрондар ядроға жақын','Хлорда электрон көп','Хлор — металл, бром — бейметалл','Бромның ядро заряды кіші'],ex:'Хлорда 3 электрон қабаты, бромда — 4. Ядроға жақын электрондар күштірек тартылады.'},
+  {q:'Галогендердің ЭТ мәндері 2-ден үлкен. Бұл нені көрсетеді?',o:['Галогендер — типтік бейметалдар','Галогендер — типтік металдар','Галогендер — инертті газдар','Галогендер электрон жұбын оңай береді'],ex:'ЭТ &gt; 2 бейметалдарға тән: F 4,0, Cl 3,0, Br 2,8, I 2,5. Олар ортақ электрон жұбын өзіне тартады.'},
+  {q:'Йодтың ЭТ (2,5) қай элементтің ЭТ-не тең?',o:['Көміртек','Фтор','Натрий','Оттек'],ex:'Йод 2,5 = көміртек 2,5 (күкірттің де ЭТ 2,5). Фтор 4,0, оттек 3,5, натрий 0,9.'}
+ ],
+ per:[
+  {q:'2-периодта солдан оңға қарай (Li → F) ЭТ қалай өзгереді?',o:['Артады','Кемиді','Өзгермейді','Алдымен кемиді, сосын артады'],ex:'Li 1,0 → Be 1,5 → B 2,0 → C 2,5 → N 3,0 → O 3,5 → F 4,0: ядро заряды артып, радиус кішірейеді.'},
+  {q:'Неліктен периодта солдан оңға қарай ЭТ артады?',o:['Ядро заряды артып, атом радиусы кішірейеді','Электрон қабаттарының саны артады','Атом радиусы үлкейеді','Атомдық масса кемиді'],ex:'Бір периодта қабат саны бірдей, ал ядро заряды өседі: электрондар ядроға күштірек тартылып, радиус кішірейеді.'},
+  {q:'2-периодтағы көрші элементтердің ЭТ айырмасы қанша?',o:['0,5','0,1','1,0','1,5'],ex:'Li 1,0; Be 1,5; B 2,0; C 2,5; N 3,0; O 3,5; F 4,0 — әр қадам сайын 0,5-ке артады.'},
+  {q:'2-периодта ЭТ ең кіші элемент қайсы?',o:['Литий','Бериллий','Бор','Фтор'],ex:'Литий периодтың басында тұр: ЭТ 1,0 — ең кіші.'},
+  {q:'Оттектің ЭТ (3,5) барлық элементтердің ішінде нешінші орында?',o:['Фтордан кейін екінші','Бірінші, ең үлкен','Ең соңғы, ең кіші','Азот пен хлордан кейін'],ex:'F 4,0 &gt; O 3,5 &gt; N 3,0 = Cl 3,0. Оттек — электртерістілігі бойынша екінші элемент.'}
+ ],
+ bond:[
+  {q:'Егер ΔЭТ = 0 болса, байланыс түрі қандай?',o:['Коваленттік полюссіз','Коваленттік полюсті','Иондық','Металдық'],ex:'Атомдар жұпты бірдей тартады, жұп дәл ортада қалады: мысалы, Cl₂, O₂, N₂.'},
+  {q:'Иондық байланыс қандай шартта түзіледі?',o:['ΔЭТ ≥ 1,7','ΔЭТ = 0','0 &lt; ΔЭТ &lt; 1,7','ΔЭТ &lt; 0,5'],ex:'ЭТ айырмасы 1,7-ге тең не одан үлкен болса, электрон толық ауысып, иондар түзіледі: NaCl (ΔЭТ = 2,1).'},
+  {q:'Коваленттік полюсті байланыста ортақ электрон жұбы қайда болады?',o:['ЭТ үлкен атомға қарай ығысады','ЭТ кіші атомға қарай ығысады','Дәл ортада тұрады','Екі атомнан да алыстайды'],ex:'ЭТ үлкен атом жұпты өзіне тартады да, δ⁻ зарядқа ие болады, екіншісі — δ⁺.'},
+  {q:'δ⁺ белгісі нені білдіреді?',o:['Ортақ жұп алыстаған атомның жартылай оң заряды','Толық оң заряд (+1)','Жартылай теріс заряд','Атомда электрон мүлде жоқ екенін'],ex:'δ (дельта) — «жартылай» заряд. Жұп өзінен алыстаған атомда δ⁺, жұпты тартқан атомда δ⁻ пайда болады.'},
+  {q:'Су молекуласындағы (H₂O) O–H байланысы қандай?',o:['Коваленттік полюсті','Коваленттік полюссіз','Иондық','Металдық'],ex:'ΔЭТ = 3,5 − 2,1 = 1,4; 0 &lt; 1,4 &lt; 1,7 → коваленттік полюсті. Оттек δ⁻, сутек δ⁺.'}
+ ],
+ gen:[
+  {q:'Электртерістілік дегеніміз не?',o:['Химиялық қосылыстағы атомның ортақ электрон жұптарын өзіне тарту қабілеті','Атомның электрон беру қабілеті','Атом ядросының заряды','Атомның салыстырмалы массасы'],ex:'Электртерістілік — химиялық қосылыстағы атомның ортақ электрон жұптарын өзіне тарту қабілеті.'},
+  {q:'Ең электртерісті элемент қайсы?',o:['Фтор (4,0)','Оттек (3,5)','Хлор (3,0)','Цезий (0,7)'],ex:'Фтордың ЭТ 4,0 — ең үлкен. Ол кез келген атоммен байланыста δ⁻ болады.'},
+  {q:'ЭТ ең кіші элементтер қайсы?',o:['Цезий мен франций (0,7)','Литий мен натрий','Фтор мен оттек','Көміртек пен кремний'],ex:'Cs 0,7 және Fr 0,7 — кестенің сол жақ төменгі бұрышында, радиусы ең үлкен атомдар.'},
+  {q:'Металдардың ЭТ мәні көбінесе қандай?',o:['2-ден кіші','2-ден үлкен','Дәл 4,0','0-ге тең'],ex:'Металдарда ЭТ көбінесе 2-ден кіші (Na 0,9, Mg 1,2, Al 1,5), бейметалдарда 2-ден үлкен (Cl 3,0, O 3,5).'}
+ ]
+};
+function genTrend(bank){
+  const t=pick(bank);
+  const opts=shuffle(t.o.map((x,i)=>({html:'<span>'+x+'</span>', ok:i===0, text:x})));
+  return {key:'t'+t.q, tag:'Заңдылық', type:'choice', layout:'text', prompt:t.q, opts, explain:t.ex};
+}
+function build(gens){
+  const used=new Set();
+  return gens.map(g=>{let q;for(let k=0;k<40;k++){q=g();if(!used.has(q.key))break;}used.add(q.key);return q;});
+}
+
+const ZONES=[
+ {id:'desert', name:'Сілтілік металдар шөлі', zc:'#FFB04D', chips:['Li','Na','K','Rb','Cs'], foe:{sym:'Cs',name:'Құм жыны Цезий'},
+  gen:()=>build([()=>genStronger(ALK),()=>genTrend(TB.alk),()=>genOrder(ALK,pick([3,4])),()=>genDelta(D_ALK),()=>pick([genStronger,()=>genTrend(TB.alk)])(ALK)])},
+ {id:'glacier', name:'Галогендер мұздығы', zc:'#8fd3f5', chips:['F','Cl','Br','I'], foe:{sym:'I',name:'Мұз айдаһары Йод'},
+  gen:()=>build([()=>genStronger(HAL),()=>genTrend(TB.hal),()=>genOrder(HAL,pick([3,4])),()=>genMinus(M_HAL),()=>genDelta(D_HAL)])},
+ {id:'tower', name:'2-период мұнарасы', zc:'#b48cff', chips:['Li','Be','B','C','N','O','F'], foe:{sym:'B',name:'Мұнара күзетшісі Бор'},
+  gen:()=>build([()=>genStronger(PER2),()=>genTrend(TB.per),()=>genOrder(PER2,4),()=>genDelta(D_PER),()=>genMinus(M_PER)])},
+ {id:'volcano', name:'Байланыс жанартауы', zc:'#FF6A2A', chips:['ΔЭТ','полюссіз','полюсті','иондық','δ⁺/δ⁻'], foe:{sym:'S',name:'Лава голем Күкірт'},
+  gen:()=>build([()=>genDelta(D_BOND),()=>genMinus(M_BOND),()=>genPolar(),()=>genTrend(TB.bond),()=>genDelta(D_BOND)])}
+];
+function genBoss(){
+  const all=TB.gen.concat(TB.bond,TB.alk.slice(0,1),TB.hal.slice(0,1),TB.per.slice(0,2));
+  return build(shuffle([()=>genStronger(MIX),()=>genOrder(MIX,4),()=>genDelta(D_BOND.concat(D_PER,D_HAL)),()=>genMinus(M_BOND.concat(M_PER,M_HAL)),
+    ()=>genPolar(),()=>genTrend(all),()=>genTrend(all),()=>genStronger(MIX)]));
+}
+
+/* ================= STATE ================= */
+const KEY='elementter-arenasy-v1';
+const S={name:'',hero:'',best:[0,0,0,0],stars:[0,0,0,0],crys:[false,false,false,false],bossBest:0,bossWon:false,big:false,mute:false,winDate:''};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&typeof d==='object'){for(const k in S){if(k in d)S[k]=d[k];}}}catch(e){}}
+const ZMAX=5*100+(0+25+50+75+100)+100; // 850
+const BMAX=5*150+300+4*50; //1250
+const MAXSCORE=4*ZMAX+BMAX;
+const total=()=>S.best.reduce((a,b)=>a+b,0)+S.bossBest;
+function finalStars(){const r=total()/MAXSCORE;return r>=.8?3:(r>=.55?2:1);}
+
+/* ================= AUDIO ================= */
+let AC=null;
+function ac(){
+  if(S.mute) return null;
+  try{ if(!AC){const C=window.AudioContext||window.webkitAudioContext; if(!C) return null; AC=new C();}
+    if(AC.state==='suspended') AC.resume(); }catch(e){return null;}
+  return AC;
+}
+function tone(f,d,type,vol,when,f2){
+  const c=ac(); if(!c) return;
+  const t=c.currentTime+(when||0);
+  const o=c.createOscillator(), g=c.createGain();
+  o.type=type||'sine'; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol||.18,t+.015); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+d+.05);
+}
+function noise(d,vol,freq,when,type){
+  const c=ac(); if(!c) return;
+  const t=c.currentTime+(when||0);
+  const len=Math.floor(c.sampleRate*d), buf=c.createBuffer(1,len,c.sampleRate), data=buf.getChannelData(0);
+  for(let i=0;i<len;i++) data[i]=(Math.random()*2-1)*(1-i/len);
+  const s=c.createBufferSource(); s.buffer=buf;
+  const fl=c.createBiquadFilter(); fl.type=type||'bandpass'; fl.frequency.value=freq||1200;
+  const g=c.createGain(); g.gain.value=vol||.2;
+  s.connect(fl).connect(g).connect(c.destination); s.start(t);
+}
+const SFX={
+  click:()=>tone(660,.07,'triangle',.12),
+  select:()=>{tone(520,.08,'triangle',.12);tone(780,.1,'triangle',.1,.06);},
+  good:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.16,i*.07));},
+  bad:()=>{tone(220,.3,'sawtooth',.12,0,110);tone(160,.35,'square',.06,.05,90);},
+  pull:()=>{noise(.35,.25,700,0,'lowpass');tone(180,.3,'sine',.1,0,360);},
+  pullback:()=>{noise(.35,.25,500,0,'lowpass');tone(360,.3,'sine',.1,0,150);},
+  crystal:()=>{[1047,1319,1568,2093,2637].forEach((f,i)=>tone(f,.35,'sine',.12,i*.08));},
+  zap:()=>{noise(.45,.5,2500,0,'highpass');tone(1400,.25,'sawtooth',.08,0,80);noise(.6,.35,180,.05,'lowpass');},
+  hurt:()=>{tone(300,.25,'square',.12,0,80);noise(.3,.3,400,0,'lowpass');},
+  win:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,.25,'triangle',.15,i*.11));},
+  lose:()=>{[392,349,311,262].forEach((f,i)=>tone(f,.3,'triangle',.13,i*.16));}
+};
+
+/* ================= FX ================= */
+const cv=$('fx'), cx=cv.getContext('2d');
+let parts=[], running=false, DPR=1;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;}
+addEventListener('resize',resize); resize();
+function burst(x,y,colors,n,spd){
+  n=n||26; spd=spd||6;
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, v=Math.random()*spd+1.5;
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-1.5,life:1,dec:.012+Math.random()*.02,r:Math.random()*3.5+1.5,c:pick(colors),sq:Math.random()<.3});
+  }
+  if(!running){running=true;requestAnimationFrame(loop);}
+}
+function loop(){
+  cx.setTransform(DPR,0,0,DPR,0,0); cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){
+    p.x+=p.vx;p.y+=p.vy;p.vy+=.14;p.vx*=.985;p.life-=p.dec;
+    cx.globalAlpha=Math.max(0,p.life); cx.fillStyle=p.c; cx.shadowColor=p.c; cx.shadowBlur=10;
+    if(p.sq){cx.fillRect(p.x-p.r,p.y-p.r,p.r*2,p.r*2);} else {cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fill();}
+  }
+  cx.globalAlpha=1; cx.shadowBlur=0;
+  if(parts.length) requestAnimationFrame(loop); else {running=false;cx.clearRect(0,0,innerWidth,innerHeight);}
+}
+function center(el){const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};}
+function floater(el,text,bad){
+  const c=center(el), d=document.createElement('div');
+  d.className='floater'+(bad?' bad':''); d.textContent=text; d.style.left=c.x+'px'; d.style.top=c.y+'px';
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1200);
+}
+function flash(red){const f=$('flash');f.className='';void f.offsetWidth;f.className='go'+(red?' red':'');}
+function shakeEl(el,cls){cls=cls||'shake';el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);setTimeout(()=>el.classList.remove(cls),500);}
+function bolt(from,to,color){
+  const svg=$('bolts'); const NS='http://www.w3.org/2000/svg';
+  svg.setAttribute('viewBox','0 0 '+innerWidth+' '+innerHeight);
+  const segs=10; let pts=[];
+  for(let i=0;i<=segs;i++){
+    const t=i/segs; const j=(i===0||i===segs)?0:(Math.random()-.5)*46;
+    const dx=to.x-from.x, dy=to.y-from.y, len=Math.hypot(dx,dy)||1;
+    pts.push([from.x+dx*t+(-dy/len)*j, from.y+dy*t+(dx/len)*j]);
+  }
+  const d=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const g=document.createElementNS(NS,'g');
+  [[14,color,.25],[6,color,.8],[2.5,'#fff',1]].forEach(([w,c,o])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('fill','none');p.setAttribute('stroke-linejoin','round');p.setAttribute('opacity',o);g.appendChild(p);});
+  svg.appendChild(g);
+  let k=0; const iv=setInterval(()=>{k++;g.style.opacity=k%2?'.3':'1';if(k>5){clearInterval(iv);g.remove();}},70);
+}
+
+/* ================= UI HELPERS ================= */
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  window.scrollTo(0,0);
+}
+function hud(){
+  $('hudCrys').innerHTML=S.crys.map(c=>CRYS.replace('<svg','<svg class="'+(c?'on':'')+'"')).join('');
+  $('hudScore').textContent=total();
+}
+function hudLive(extra){ $('hudScore').textContent=total()+extra; }
+function starStr(n,cls){let s='';for(let i=0;i<3;i++)s+='<span class="'+(i<n?'on':'')+'"'+(cls&&i<n?' style="animation-delay:'+(.25+i*.25)+'s"':'')+'>★</span>';return s;}
+function modal(html,buttons){
+  const box=$('mbox'); box.innerHTML=html+'<div class="mbtns"></div>';
+  const bw=box.querySelector('.mbtns');
+  (buttons||[]).forEach(b=>{const e=document.createElement('button');e.className='btn '+(b.cls||'');e.textContent=b.label;e.onclick=()=>{SFX.click();closeModal();b.fn&&b.fn();};bw.appendChild(e);});
+  $('modal').classList.add('show');
+  setTimeout(()=>{const f=bw.querySelector('button');f&&f.focus();},60);
+}
+function closeModal(){$('modal').classList.remove('show');}
+function setBig(v){S.big=v;document.documentElement.classList.toggle('big',v);$('btnBig').classList.toggle('on',v);$('btnBig').setAttribute('aria-pressed',v);}
+function setMute(v){S.mute=v;$('btnMute').innerHTML=v?SPK_OFF:SPK_ON;$('btnMute').classList.toggle('on',v);$('btnMute').setAttribute('aria-pressed',v);if(v&&AC){try{AC.suspend();}catch(e){}}}
+$('btnBig').onclick=()=>{setBig(!S.big);save();SFX.click();};
+$('btnMute').onclick=()=>{setMute(!S.mute);save();if(!S.mute)SFX.select();};
+
+/* ================= START ================= */
+let selHero='';
+function renderStart(){
+  $('champs').innerHTML=HEROES.map(h=>'<button class="champ'+(selHero===h.id?' sel':'')+'" data-h="'+h.id+'" style="--hc:'+h.c+'" aria-pressed="'+(selHero===h.id)+'"><span class="check">✓</span><div class="av">'+heroSVG(h.id)+'</div><h3>'+h.name+'</h3><span class="el">'+h.el+' · ЭТ '+fmt(h.el)+'</span><p>'+h.d+'</p></button>').join('');
+  $('champs').querySelectorAll('.champ').forEach(b=>b.onclick=()=>{
+    selHero=b.dataset.h; SFX.select(); renderStart(); const c=center(b.querySelector('.av')); burst(c.x,c.y,[heroById(selHero).c,'#FFE14D','#fff'],22,5);
+    $('startHint').textContent=''; if(!$('nameIn').value.trim()) $('nameIn').focus();
+  });
+  const has=S.name&&S.hero&&(S.crys.some(Boolean)||S.bossWon||S.best.some(x=>x>0));
+  $('contBox').innerHTML=has?'<div class="cont"><div class="mini">'+heroSVG(S.hero)+'</div><div><b style="color:#fff">'+esc(S.name)+'</b> — '+heroById(S.hero).name+' · кристалдар: '+S.crys.filter(Boolean).length+'/4</div><button class="btn blue" id="btnCont">Жалғастыру ▶</button></div>':'';
+  if(has) $('btnCont').onclick=()=>{SFX.select();renderMap();show('scrMap');};
+}
+function go(){
+  const nm=$('nameIn').value.trim().replace(/\s+/g,' ');
+  const h=$('startHint');
+  if(!selHero){h.textContent='Алдымен чемпионыңды таңда!';shakeEl($('champs'));SFX.bad();return;}
+  if(!nm){h.textContent='Есіміңді жаз — сертификатқа сол жазылады!';shakeEl($('nameIn'));$('nameIn').focus();SFX.bad();return;}
+  const same=(S.name===nm&&S.hero===selHero);
+  if(!same){S.best=[0,0,0,0];S.stars=[0,0,0,0];S.crys=[false,false,false,false];S.bossBest=0;S.bossWon=false;S.winDate='';}
+  S.name=nm;S.hero=selHero;save();
+  SFX.win(); const c=center($('btnGo')); burst(c.x,c.y,['#FFE14D','#3DE0FF','#FF3D8B'],40,7);
+  renderMap(); show('scrMap'); hud();
+}
+$('btnGo').onclick=go;
+$('nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+
+/* ================= MAP ================= */
+function renderMap(){
+  const h=heroById(S.hero);
+  $('mapAv').innerHTML=heroSVG(S.hero);
+  $('mapName').textContent=S.name||'Чемпион';
+  const n=S.crys.filter(Boolean).length;
+  $('mapSub').innerHTML=h.name+' · '+h.el+' (ЭТ '+fmt(h.el)+') · кристалдар: <b class="cy">'+n+'/4</b>';
+  let html=ZONES.map((z,i)=>'<button class="zone'+(S.crys[i]?' done':'')+'" data-z="'+i+'" style="--zc:'+z.zc+'"><div class="scene">'+sceneSVG(z.id)+'</div><div class="zcrys">'+CRYS+'</div>'+
+    '<div class="zinfo"><span class="znum">'+(i+1)+'-аймақ</span><h3>'+z.name+'</h3><div class="chips">'+z.chips.map(c=>'<span class="chip">'+c+'</span>').join('')+'</div>'+
+    '<div class="zfoot"><span>Қарсылас: <b style="color:#fff">'+z.foe.name+'</b></span><span class="stars">'+starStr(S.stars[i])+'</span></div></div></button>').join('');
+  const open=n===4;
+  html+='<button class="zone bossgate '+(open?'open':'locked')+'" id="bossGate"><div class="scene">'+sceneSVG('volcano')+'</div><div class="zinfo"><div class="bmini">'+bossSVG()+'</div><div>'+
+    '<span class="znum">Соңғы шайқас</span><h3>Фтор Императоры</h3><p style="margin:.2rem 0;font-size:.9rem">Ең электртерісті элемент — ЭТ 4,0. Аралас 8 сұрақ.</p>'+
+    (open?(S.bossWon?'<span class="lock">👑 Жеңілген! Қайта шайқасуға болады · сертификат дайын</span>':'<span class="lock" style="background:rgba(255,61,139,.5)">⚡ Қақпа ашық — шайқасқа кір!</span>'):'<span class="lock">🔒 Ашу үшін 4 электр кристалын жина ('+n+'/4)</span>')+
+    '</div></div></button>';
+  $('zones').innerHTML=html;
+  $('zones').querySelectorAll('.zone[data-z]').forEach(b=>b.onclick=()=>{SFX.select();startDuel(+b.dataset.z);});
+  $('bossGate').onclick=()=>{
+    if(!open){SFX.bad();shakeEl($('bossGate'));return;}
+    SFX.select();
+    if(S.bossWon) modal('<h2>Фтор Императоры</h2><p>Сен оны жеңдің! Не істейміз?</p>',[{label:'Қайта шайқасу ⚡',fn:bossIntro},{label:'Сертификат',cls:'blue',fn:showCert}]);
+    else bossIntro();
+  };
+  hud();
+}
+$('btnRef').onclick=()=>{
+  SFX.click();
+  const order=Object.keys(EL).sort((a,b)=>T10(b)-T10(a));
+  modal('<h2>ЭТ кестесі (Полинг)</h2><div class="entable">'+order.map(s=>tileHTML(s)).join('')+'</div><div class="rulebox">'+
+    '<p><b>Электртерістілік</b> — химиялық қосылыстағы атомның ортақ электрон жұптарын өзіне тарту қабілеті.</p>'+
+    '<p>→ Периодта солдан оңға ЭТ <b class="cy">артады</b>; топта жоғарыдан төмен <b class="mg">кемиді</b>.</p>'+
+    '<p>ΔЭТ = 0 → коваленттік полюссіз; 0 &lt; ΔЭТ &lt; 1,7 → коваленттік полюсті; ΔЭТ ≥ 1,7 → иондық.</p>'+
+    '<p>Ортақ жұп ЭТ үлкен атомға ығысады: ол <span class="mg">δ⁻</span>, екіншісі <span class="cy">δ⁺</span>.</p></div>',[{label:'Түсінікті',fn:null}]);
+};
+$('btnNew').onclick=()=>{
+  SFX.click();
+  modal('<h2>Жаңа ойын?</h2><p>Барлық кристалдар мен ұпайлар өшеді.</p>',[{label:'Иә, жаңадан бастау',fn:()=>{S.name='';S.hero='';S.best=[0,0,0,0];S.stars=[0,0,0,0];S.crys=[false,false,false,false];S.bossBest=0;S.bossWon=false;S.winDate='';save();selHero='';$('nameIn').value='';renderStart();hud();show('scrStart');}},{label:'Жоқ',cls:'ghost'}]);
+};
+
+/* ================= BATTLE ================= */
+let B=null;
+function arenaHTML(){
+  const z=ZONES[B.z], h=heroById(S.hero);
+  return '<div class="arena" id="arenaBox"><div class="scene">'+sceneSVG(z.id)+'</div>'+
+   '<div class="atitle"><span class="zn">'+z.name+'</span><span class="vs">ЖЕКПЕ-ЖЕК</span></div>'+
+   '<div class="fighters">'+
+    '<div class="fighter me" id="fMe"><div class="av">'+heroSVG(S.hero)+'</div>'+tileHTML(h.el)+'<div class="fname">'+esc(S.name)+'</div></div>'+
+    '<div class="ropezone"><div class="rope" id="rope"></div><div class="goal l"></div><div class="goal r"></div><div class="midline"></div>'+
+      '<div class="pair" id="pair"><span class="lbl">e⁻ e⁻</span><div class="core"></div><div class="orb"><i></i><i></i></div></div></div>'+
+    '<div class="fighter foe" id="fFoe"><div class="av">'+foeSVG(z.id)+'</div>'+tileHTML(z.foe.sym)+'<div class="fname">'+z.foe.name+'</div></div>'+
+   '</div><div class="dots" id="dots">'+B.qs.map(()=>'<i></i>').join('')+'</div>'+
+   '<div class="banner" id="banner"><span>ЖЕКПЕ-ЖЕК!</span></div></div>';
+}
+function bossArenaHTML(){
+  return '<div class="arena bossarena" id="arenaBox"><div class="scene">'+sceneSVG('volcano')+'</div>'+
+   '<div class="atitle"><span class="zn">Император сарайы</span><span class="vs">СОҢҒЫ ШАЙҚАС</span></div>'+
+   '<div class="fighters">'+
+    '<div class="fighter me" id="fMe"><div class="av">'+heroSVG(S.hero)+'</div><div class="fname">'+esc(S.name)+'</div><div class="hearts" id="hearts">'+[0,1,2,3].map(()=>HEART).join('')+'</div></div>'+
+    '<div class="bosswrap"><div class="hpbox"><div class="hpname"><span>Фтор Императоры</span><span>ЭТ 4,0</span></div><div class="hpbar" id="hpbar">'+[0,1,2,3,4].map(()=>'<i></i>').join('')+'</div></div>'+
+      '<div class="bossfig" id="bossFig">'+bossSVG()+'</div></div>'+
+   '</div><div class="dots" id="dots">'+B.qs.map(()=>'<i></i>').join('')+'</div>'+
+   '<div class="banner" id="banner"><span>ШАЙҚАС!</span></div></div>';
+}
+function startDuel(z){
+  B={mode:'duel',z,qs:ZONES[z].gen(),i:0,c:0,w:0,pos:0,streak:0,pts:0,locked:false};
+  $('arena').innerHTML=arenaHTML();
+  show('scrBattle'); showQ();
+}
+function bossIntro(){
+  modal('<div style="height:9rem">'+bossSVG()+'</div><h2>Фтор Императоры</h2><p>Ең электртерісті элемент (ЭТ 4,0) барлық электрон жұптарын өзіне тартып алмақ!</p>'+
+   '<div class="rulebox"><p>⚡ Дұрыс жауап — Императорға <b class="hi">найзағай соққысы</b>. 5 соққы — жеңіс!</p><p>💥 Қате жауап — Император саған соққы береді. 4 жүрегің бар.</p><p>Жеңілсең де — қайта шайқаса аласың. Чемпиондар берілмейді!</p></div>',
+   [{label:'Шайқасты бастау ⚡',fn:startBoss},{label:'Картаға',cls:'ghost',fn:()=>{renderMap();show('scrMap');}}]);
+}
+function startBoss(){
+  B={mode:'boss',qs:genBoss(),i:0,c:0,w:0,hp:5,hearts:4,streak:0,pts:0,locked:false};
+  $('arena').innerHTML=bossArenaHTML();
+  show('scrBattle'); SFX.zap(); showQ();
+}
+function setDots(){
+  const ds=$('dots').children;
+  B.log=B.log||[];
+  for(let k=0;k<ds.length;k++){ds[k].className=k<B.log.length?(B.log[k]?'ok':'bad'):(k===B.i?'cur':'');}
+}
+function showQ(){
+  const q=B.qs[B.i]; B.locked=false;
+  setDots();
+  $('qNum').textContent='Сұрақ '+(B.i+1)+' / '+B.qs.length;
+  $('qTag').textContent=q.tag;
+  const st=$('qStreak'); if(B.streak>=2){st.textContent='Серия ×'+B.streak+' 🔥';st.className='qstreak on';}else st.className='qstreak';
+  $('qPrompt').innerHTML=q.prompt;
+  $('qVis').innerHTML=q.vis||''; $('qVis').style.display=q.vis?'':'none';
+  $('qFb').innerHTML='';
+  const box=$('qOpts');
+  if(q.type==='order') renderOrder(q,box);
+  else {
+    box.innerHTML='<div class="opts '+(q.layout==='tiles'?'tiles':'')+'" id="optsGrid">'+q.opts.map((o,k)=>'<button class="opt'+(q.layout==='tiles'?' tileopt':'')+'" data-k="'+k+'"><span class="k">'+(k+1)+'</span>'+o.html+'</button>').join('')+'</div>';
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>chooseOpt(+b.dataset.k,b));
+  }
+  if(B.i===0){ const bn=$('banner'); if(bn){ bn.style.display=''; SFX.zap(); setTimeout(()=>{if(bn)bn.style.display='none';},1500);} }
+  else { const bn=$('banner'); if(bn) bn.style.display='none'; }
+  if(innerWidth<700 && B.i>0){ const qc=$('qcard'); const top=qc.getBoundingClientRect().top+scrollY-70; if(scrollY>top) window.scrollTo({top:Math.max(0,$('arenaBox').getBoundingClientRect().top+scrollY-60),behavior:'smooth'}); }
+}
+function chooseOpt(k,btn){
+  if(B.locked) return;
+  const q=B.qs[B.i], o=q.opts[k];
+  const grid=$('optsGrid'); grid.classList.add('locked');
+  grid.querySelectorAll('.opt').forEach((b,i)=>{ if(q.opts[i].ok) b.classList.add('ok'); else if(i===k) b.classList.add('bad'); else b.classList.add('dim'); });
+  if(q.minus) revealMinus(q);
+  if(q.layout==='tiles') grid.querySelectorAll('.opt').forEach((b,i)=>{const s=q.opts[i].sym;const t=b.querySelector('.tile');if(t){t.outerHTML=tileHTML(s);}});
+  const right=q.opts.find(x=>x.ok);
+  resolve(o.ok,btn,right.text);
+}
+function revealMinus(q){
+  const v=$('bvMinus'); if(!v) return;
+  const pair=v.querySelector('.bvpair'); const {a,b,neg}=q.minus;
+  if(neg===a) pair.style.left='22%'; else if(neg===b) pair.style.left='78%';
+  if(neg){
+    const la=v.querySelector('.dl[data-s="a"]'), lb=v.querySelector('.dl[data-s="b"]');
+    la.textContent=neg===a?'δ⁻':'δ⁺'; la.className='dl show '+(neg===a?'neg':'pos');
+    lb.textContent=neg===b?'δ⁻':'δ⁺'; lb.className='dl show '+(neg===b?'neg':'pos');
+  }
+}
+function renderOrder(q,box){
+  B.ord=[];
+  box.innerHTML='<div class="ordhint" id="ordHint">'+(q.asc?'1 — ең кіші ЭТ':'1 — ең үлкен ЭТ')+'</div><div class="opts order'+(q.items.length===3?' n3':'')+'" id="optsGrid">'+
+    q.items.map((s,k)=>'<button class="opt tileopt" data-s="'+s+'">'+tileHTML(s,{en:false})+'</button>').join('')+
+    '</div><div class="ordbar"><button class="btn ghost" id="ordClr">Тазалау</button><button class="btn blue" id="ordChk" disabled>Тексеру ✓</button></div>';
+  const upd=()=>{
+    box.querySelectorAll('.opt').forEach(b=>{
+      const i=B.ord.indexOf(b.dataset.s); const old=b.querySelector('.badge'); if(old) old.remove();
+      b.classList.toggle('picked',i>=0);
+      if(i>=0){const e=document.createElement('span');e.className='badge';e.textContent=i+1;b.appendChild(e);}
+    });
+    $('ordChk').disabled=B.ord.length!==q.items.length;
+  };
+  box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    if(B.locked) return; const s=b.dataset.s, i=B.ord.indexOf(s);
+    if(i<0){B.ord.push(s);SFX.click();} else if(i===B.ord.length-1){B.ord.pop();SFX.click();}
+    else {shakeEl(b);return;}
+    upd();
+    if(B.ord.length===q.items.length) $('ordChk').focus();
+  });
+  $('ordClr').onclick=()=>{if(B.locked)return;B.ord=[];upd();SFX.click();};
+  $('ordChk').onclick=()=>{
+    if(B.locked||B.ord.length!==q.items.length) return;
+    const ok=B.ord.every((s,i)=>s===q.answer[i]);
+    const grid=$('optsGrid'); grid.classList.add('locked');
+    grid.querySelectorAll('.opt').forEach(b=>{
+      const s=b.dataset.s; const good=B.ord.indexOf(s)===q.answer.indexOf(s);
+      b.classList.add(good?'ok':'bad');
+      const t=b.querySelector('.tile'); if(t) t.outerHTML=tileHTML(s);
+    });
+    $('ordClr').disabled=true; $('ordChk').disabled=true;
+    resolve(ok,$('ordChk'),q.answer.map(s=>s+' ('+fmt(s)+')').join(q.asc?' < ':' > '));
+  };
+}
+const PRAISE=['Дұрыс!','Тамаша!','Керемет!','Дәл таптың!','Жарайсың!'];
+function resolve(ok,srcEl,rightText){
+  B.locked=true;
+  const q=B.qs[B.i]; B.log=B.log||[]; B.log.push(ok);
+  let gained=0;
+  if(ok){
+    B.c++; B.streak++;
+    gained=B.mode==='duel'?100+Math.min(B.streak-1,4)*25:150;
+    B.pts+=gained;
+    SFX.good();
+    const c=center(srcEl); burst(c.x,c.y,['#7CFF6B','#FFE14D','#3DE0FF','#fff'],30,6);
+    floater(srcEl,'+'+gained);
+  } else { B.w++; B.streak=0; SFX.bad(); shakeEl($('qcard')); }
+  setDots();
+  if(B.mode==='duel') tug(ok); else bossExchange(ok);
+  hudLive(B.mode==='duel'?Math.max(0,B.pts-S.best[B.z]):0);
+  const last=B.mode==='duel'?(B.i>=B.qs.length-1):(B.hp<=0||B.hearts<=0||B.i>=B.qs.length-1);
+  $('qFb').innerHTML='<div class="fb '+(ok?'ok':'bad')+'"><h4>'+(ok?'✓ '+pick(PRAISE):'✗ Қате!')+(ok?'<span class="pts">+'+gained+(B.streak>=2&&B.mode==='duel'?' · серия ×'+B.streak:'')+'</span>':'')+'</h4>'+
+    (ok?'':'<p>Дұрыс жауап: <span class="right">'+rightText+'</span></p>')+'<p>'+q.explain+'</p>'+
+    '<div class="nx"><button class="btn" id="btnNext">'+(last?'Нәтиже ▶':'Келесі ▶')+'</button></div></div>';
+  $('btnNext').onclick=()=>{SFX.click();next();};
+  setTimeout(()=>{const n=$('btnNext'); if(n){ const r=n.getBoundingClientRect(); if(r.bottom>innerHeight) n.scrollIntoView({behavior:'smooth',block:'end'}); try{n.focus({preventScroll:true});}catch(e){} }},650);
+}
+function tug(ok){
+  B.pos+=ok?1:-1;
+  const pair=$('pair'), rope=$('rope');
+  pair.style.left=(50-B.pos*8.5)+'%';
+  shakeEl(rope,'tug');
+  const me=$('fMe'), foe=$('fFoe');
+  const who=ok?me:foe; who.classList.add('pull'); setTimeout(()=>who.classList.remove('pull'),600);
+  if(ok){SFX.pull();} else {SFX.pullback(); shakeEl(me,'hurt');}
+  setTimeout(()=>{const c=center(pair);burst(c.x,c.y,['#FFE14D','#fff'],14,3.5);},500);
+}
+function bossExchange(ok){
+  const bf=$('bossFig'), me=$('fMe');
+  if(ok){
+    B.hp--;
+    const c=center(bf); bolt({x:c.x+(Math.random()-.5)*60,y:0},{x:c.x,y:c.y},'#FFE14D');
+    setTimeout(()=>bolt({x:c.x+(Math.random()-.5)*120,y:0},{x:c.x+10,y:c.y+10},'#3DE0FF'),120);
+    SFX.zap(); flash(false); shakeEl(bf,'hit');
+    setTimeout(()=>burst(c.x,c.y,['#FFE14D','#fff','#3DE0FF'],46,8),80);
+    const segs=$('hpbar').children; const s=segs[B.hp]; if(s){s.classList.add('flash');s.classList.add('gone');}
+    floater(bf,'⚡ −1',false);
+  } else {
+    B.hearts--;
+    const a=center(bf), b=center(me);
+    bolt(a,b,'#FF3D8B'); SFX.hurt(); flash(true); shakeEl(document.querySelector('main'),'shakeall'); shakeEl(me,'hurt');
+    setTimeout(()=>burst(b.x,b.y,['#FF3D8B','#fff'],30,6),80);
+    const hs=$('hearts').children; if(hs[B.hearts]) hs[B.hearts].classList.add('lost');
+    floater(me,'−♥',true);
+  }
+}
+function next(){
+  if(B.mode==='boss'){
+    if(B.hp<=0) return bossWin();
+    if(B.hearts<=0||B.i>=B.qs.length-1) return bossLose();
+  } else if(B.i>=B.qs.length-1) return endDuel();
+  B.i++; showQ();
+}
+document.addEventListener('keydown',e=>{
+  if($('modal').classList.contains('show')) return;
+  if(!$('scrBattle').classList.contains('active')||!B) return;
+  if(e.target&&e.target.tagName==='INPUT') return;
+  if(B.locked){ if(e.key==='Enter'||e.key===' '){const n=$('btnNext'); if(n&&document.activeElement!==n){e.preventDefault();n.click();}} return; }
+  const k=parseInt(e.key,10);
+  if(k>=1&&k<=9){const b=$('qOpts').querySelectorAll('.opt')[k-1]; if(b){e.preventDefault();b.click();}}
+});
+
+function endDuel(){
+  const z=B.z, win=B.c>=3;
+  const pair=$('pair');
+  if(win){
+    if(B.c===5) B.pts+=100;
+    pair.style.left='3%';
+    const st=B.c===5?3:(B.c===4?2:1);
+    const first=!S.crys[z];
+    S.crys[z]=true; S.best[z]=Math.max(S.best[z],B.pts); S.stars[z]=Math.max(S.stars[z],st); save();
+    SFX.win(); setTimeout(SFX.crystal,500);
+    const c=center(pair); burst(c.x,c.y,['#3DE0FF','#FFE14D','#7CFF6B','#fff'],70,9);
+    setTimeout(()=>{
+      hud();
+      const all=S.crys.every(Boolean);
+      modal('<div class="mcrys">'+CRYS+'</div><h2>Жеңіс!</h2><p>Электрон жұбы саған ауысты. '+(first?'Сен <b class="cy">электр кристалын</b> алдың!':'Кристалың сенде — нәтижеңді жақсарттың!')+'</p>'+
+        '<div class="bigstars">'+starStr(st,true)+'</div><p>Дұрыс жауап: <b class="hi">'+B.c+' / 5</b> · Ұпай: <b class="hi">'+B.pts+'</b>'+(B.c===5?' (мінсіз жеңіс +100!)':'')+'</p>'+
+        (all&&first?'<p class="mg" style="margin-top:.6rem">Барлық 4 кристалл жиналды! Фтор Императорының қақпасы ашылды!</p>':''),
+        [{label:'Картаға ▶',fn:()=>{renderMap();show('scrMap');}},{label:'Қайта ойнау',cls:'ghost',fn:()=>startDuel(z)}]);
+      setTimeout(()=>{const m=$('mbox').querySelector('.mcrys');if(m){const p=center(m);burst(p.x,p.y,['#3DE0FF','#FFE14D','#fff'],50,7);}},350);
+    },900);
+  } else {
+    pair.style.left='97%'; SFX.lose(); shakeEl($('fMe'),'hurt');
+    setTimeout(()=>{
+      hud();
+      modal('<div style="height:7rem;display:flex;justify-content:center">'+foeSVG(ZONES[z].id)+'</div><h2>Бұл жолы қарсылас мықты болды</h2><p>Дұрыс жауап: <b class="hi">'+B.c+' / 5</b>. Жеңу үшін кемінде 3 дұрыс жауап керек.</p><p>Түсіндірмелерді есіңе сақта — келесі жолы жұп міндетті түрде сенікі болады!</p>',
+        [{label:'Тағы бір рет ⚡',fn:()=>startDuel(z)},{label:'Картаға',cls:'ghost',fn:()=>{renderMap();show('scrMap');}}]);
+    },900);
+  }
+}
+function bossWin(){
+  const bonus=300+B.hearts*50; B.pts+=bonus;
+  S.bossBest=Math.max(S.bossBest,B.pts); S.bossWon=true;
+  const d=new Date(); S.winDate=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+  save();
+  const bf=$('bossFig'); bf.classList.add('dead'); SFX.zap(); flash(false);
+  const c=center(bf);
+  for(let k=0;k<5;k++) setTimeout(()=>{burst(c.x+(Math.random()-.5)*120,c.y+(Math.random()-.5)*120,['#FFE14D','#FF3D8B','#3DE0FF','#fff','#7CFF6B'],50,9);bolt({x:c.x+(Math.random()-.5)*200,y:0},c,pick(['#FFE14D','#3DE0FF']));},k*220);
+  setTimeout(SFX.win,300);
+  setTimeout(()=>{hud();
+    modal('<h2>Император жеңілді! 👑</h2><p>Электрон жұптары еркін! Сен — <b class="hi">Электртерістілік чемпионысың</b>!</p><p>Шайқас ұпайы: <b class="hi">'+B.pts+'</b> (оның ішінде жеңіс бонусы +'+bonus+')</p>',
+      [{label:'Сертификатты алу 🏆',fn:showCert}]);
+  },1500);
+}
+function bossLose(){
+  SFX.lose();
+  setTimeout(()=>modal('<div style="height:8rem">'+bossSVG()+'</div><h2>Император сені шегіндірді!</h2><p>Дұрыс жауап: <b class="hi">'+B.c+'</b>, Императорға соққы: <b class="hi">'+(5-B.hp)+' / 5</b>.</p><p>Бірақ нағыз чемпион ешқашан берілмейді! Күш жинап, қайта шайқас.</p>',
+    [{label:'Қайта шайқасу ⚡',fn:startBoss},{label:'Картаға',cls:'ghost',fn:()=>{renderMap();show('scrMap');}}]),600);
+}
+
+/* ================= CERTIFICATE ================= */
+function showCert(){
+  const h=heroById(S.hero), st=finalStars();
+  const praise=st===3?'Керемет! Сен — нағыз электртерістілік шебері!':(st===2?'Жарайсың! Білімің мықты — тағы да жетілдір!':'Жақсы бастама! Қайта ойнап, нәтижеңді жақсарт!');
+  const d=S.winDate||(()=>{const x=new Date();return String(x.getDate()).padStart(2,'0')+'.'+String(x.getMonth()+1).padStart(2,'0')+'.'+x.getFullYear();})();
+  $('cert').innerHTML='<span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>'+
+    '<div class="ck">СЕРТИФИКАТ · ЭЛЕМЕНТТЕР АРЕНАСЫ</div><h1>ЭЛЕКТРТЕРІСТІЛІК ЧЕМПИОНЫ</h1>'+
+    '<div class="awarded">Марапатталушы</div><div class="cname">'+esc(S.name)+'</div>'+
+    '<p class="why">«Элементтер аренасы» ойынының төрт аймағын бағындырып, <b>Фтор Императорын</b> (ЭТ 4,0) жеңгені үшін марапатталады.</p>'+
+    '<div class="crys4">'+CRYS+CRYS+CRYS+CRYS+'</div>'+
+    '<div class="crow"><div class="stat"><span>ЧЕМПИОН</span><div class="cav">'+heroSVG(S.hero)+'</div><b style="font-size:1rem">'+h.name+'</b></div>'+
+    '<div class="stat"><span>ҰПАЙ</span><b>'+total()+'</b></div>'+
+    '<div class="stat"><span>ЖҰЛДЫЗ</span><div class="cstars">'+starStr(st)+'</div></div>'+
+    '<div class="stat"><span>КҮНІ</span><b>'+d+'</b></div></div>'+
+    '<div class="praise">'+praise+'</div>'+
+    '<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="none" stroke="#FFE14D" stroke-width="3" stroke-dasharray="4 3"/><circle cx="50" cy="50" r="36" fill="#FF3D8B" opacity=".25"/><path d="M54 18 L36 54 H50 L44 82 L66 44 H52 Z" fill="#FFE14D"/></svg>';
+  show('scrCert'); hud();
+  setTimeout(()=>{const c=center($('cert'));for(let k=0;k<3;k++)setTimeout(()=>burst(c.x+(Math.random()-.5)*400,c.y-120,['#FFE14D','#FF3D8B','#3DE0FF','#7CFF6B'],50,8),k*300);SFX.crystal();},200);
+}
+$('btnPrint').onclick=()=>{SFX.click();window.print();};
+$('btnCertMap').onclick=()=>{SFX.click();renderMap();show('scrMap');};
+$('btnAgain').onclick=()=>{
+  SFX.click();
+  modal('<h2>Қайта ойнау</h2><p>Барлық аймақтарды басынан бастаймыз ба? Чемпион мен есім сақталады.</p>',[{label:'Иә, басынан',fn:()=>{S.best=[0,0,0,0];S.stars=[0,0,0,0];S.crys=[false,false,false,false];S.bossBest=0;S.bossWon=false;S.winDate='';save();renderMap();show('scrMap');}},{label:'Жоқ',cls:'ghost'}]);
+};
+$('modal').addEventListener('keydown',e=>{if(e.key==='Escape'){const bs=$('mbox').querySelectorAll('.mbtns button'); if(bs.length===1) bs[0].click();}});
+
+/* ================= INIT ================= */
+load();
+setBig(!!S.big); setMute(!!S.mute);
+selHero=S.hero||'';
+if(S.name) $('nameIn').value=S.name;
+renderStart(); hud();
+window.__arena={S,ZONES,genBoss,EL,startDuel,startBoss,showCert,get B(){return B;}}; // for testing
+})();
+</script>
+</body>
+</html>
