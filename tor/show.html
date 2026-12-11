@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кристалл ойын-шоуы — Кристалдық торлардың түрлері</title>
+<style>
+:root{--bg:#07102B;--panel:#0F1D4A;--line:#25398A;--gold:#FFCF4A;--txt:#F2F5FF;--mut:#A9B5E8;--good:#50E3A4;--bad:#FF5E7A;--t0:#FF6FA8;--t1:#4FD8FF;--t2:#9BEA6A;--t3:#FFB04A}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(1200px 700px at 50% -20%,#1E3A9A 0%,transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+body.big{font-size:120%}
+header{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:1.15em;font-weight:800}
+header h1 b{color:var(--gold)}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;color:inherit}
+.icon{background:var(--panel);border:1px solid var(--line);padding:8px 12px}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.screen{display:none}.screen.on{display:block}
+.hero{text-align:center;padding:26px 10px}
+.hero h2{font-size:2.6em;font-weight:900}
+.hero h2 span{color:var(--gold);text-shadow:0 0 24px rgba(255,207,74,.5)}
+.hero p{color:var(--mut);font-size:1.1em;max-width:760px;margin:12px auto;line-height:1.5}
+.setup{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0}
+.setup input{font:inherit;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:#0B1640;color:var(--txt);width:200px}
+.cnt{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.cnt button{background:var(--panel);border:2px solid var(--line);padding:10px 16px;font-weight:800}
+.cnt button.on{border-color:var(--gold);color:var(--gold)}
+.go{background:linear-gradient(135deg,var(--gold),#FF9E2C);color:#2B1700;font-weight:900;padding:14px 34px;font-size:1.2em}
+.scores{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.sc{flex:1;min-width:150px;background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.sc .v{font-size:1.6em;font-variant-numeric:tabular-nums}
+.sc.turn{box-shadow:0 0 0 4px rgba(255,207,74,.35)}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.cat{background:linear-gradient(180deg,#2140A8,#16297A);border-radius:14px;padding:12px 6px;text-align:center;font-weight:900;font-size:1.02em;min-height:64px;display:flex;align-items:center;justify-content:center;line-height:1.2}
+.cell{background:linear-gradient(180deg,#1A2F86,#122264);border:2px solid #2B47B5;border-radius:14px;font-size:2em;font-weight:900;color:var(--gold);padding:16px 0;text-shadow:0 2px 0 #000;transition:transform .15s}
+.cell:hover:not(:disabled){transform:scale(1.04)}
+.cell:disabled{opacity:.18;cursor:default}
+@media(max-width:700px){.cat{font-size:.78em}.cell{font-size:1.3em;padding:12px 0}}
+.qwrap{position:fixed;inset:0;background:rgba(4,8,24,.95);display:none;align-items:center;justify-content:center;padding:20px;z-index:20}
+.qwrap.on{display:flex}
+.qbox{max-width:900px;width:100%;text-align:center}
+.qmeta{color:var(--gold);font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.qtext{font-size:2em;font-weight:800;line-height:1.3;margin:14px 0 20px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.opts{grid-template-columns:1fr}.qtext{font-size:1.4em}}
+.opt{background:var(--panel);border:3px solid var(--line);border-radius:16px;padding:16px;font-size:1.15em;font-weight:700;text-align:left;display:flex;gap:10px;align-items:center}
+.opt b{background:var(--gold);color:#2B1700;border-radius:8px;min-width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}
+.opt.ok{border-color:var(--good);background:rgba(80,227,164,.18)}
+.opt.no{border-color:var(--bad);background:rgba(255,94,122,.18)}
+.opt:disabled{cursor:default}
+.who{margin:14px 0;font-size:1.2em;font-weight:800}
+.timer{height:10px;background:#0B1640;border-radius:6px;overflow:hidden;margin:10px auto;max-width:600px}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--gold),var(--bad));width:100%}
+.steal{display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.steal.on{display:flex}
+.steal button{padding:10px 16px;font-weight:800;border:3px solid;background:var(--panel)}
+.expl{display:none;margin-top:16px;background:rgba(255,207,74,.08);border:1px solid var(--gold);border-radius:14px;padding:14px;line-height:1.45;text-align:left}
+.expl.on{display:block}
+.cont{display:none;margin-top:14px}
+.cont.on{display:inline-block}
+.end{text-align:center;padding:30px}
+.end h2{font-size:2.6em;font-weight:900}
+.podium{display:flex;gap:14px;justify-content:center;align-items:flex-end;margin:24px 0}
+.pod{width:170px;border-radius:14px 14px 0 0;padding:14px;font-weight:900;display:flex;flex-direction:column;justify-content:flex-end}
+.pod .v{font-size:1.6em}
+@keyframes conf{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+.cf{position:fixed;top:-20px;width:10px;height:16px;z-index:30;animation:conf linear forwards;pointer-events:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🏆 Кристалл <b>ойын-шоуы</b></h1>
+  <button class="icon" id="bigBtn">Үлкен</button>
+  <button class="icon" id="sndBtn">🔊</button>
+</header>
+<main>
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <h2>Кристалл <span>ойын-шоуы</span></h2>
+    <p>Командалар кезекпен тақтадан санат пен ұпайды таңдайды. Сұраққа 30 секунд. Дұрыс жауап — ұпай қосылады. Қате болса — басқа команда сұрақты «ұрлап», жартылай ұпай ала алады!</p>
+    <div class="cnt" id="cnt"><button data-n="2" class="on">2 команда</button><button data-n="3">3 команда</button><button data-n="4">4 команда</button></div>
+    <div class="setup" id="setup"></div>
+    <button class="go" id="startBtn">Шоуды бастау ▶</button>
+  </div>
+</section>
+<section class="screen" id="sBoard">
+  <div class="scores" id="scores"></div>
+  <div class="board" id="board"></div>
+  <p style="text-align:center;color:var(--mut);margin-top:12px" id="turnTxt"></p>
+</section>
+<section class="screen" id="sEnd">
+  <div class="end">
+    <h2 id="winTxt"></h2>
+    <div class="podium" id="podium"></div>
+    <button class="go" id="againBtn">Жаңа шоу ↺</button>
+  </div>
+</section>
+</main>
+<div class="qwrap" id="qwrap"><div class="qbox">
+  <div class="qmeta" id="qmeta"></div>
+  <div class="who" id="who"></div>
+  <div class="timer"><i id="tbar"></i></div>
+  <div class="qtext" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+  <div class="steal" id="steal"></div>
+  <div class="expl" id="expl"></div>
+  <button class="go cont" id="contBtn">Тақтаға оралу →</button>
+</div></div>
+<script>
+(function(){
+"use strict";
+var CATS=[
+ {n:"💎 Атомдық тор",q:[
+  ["Атомдық кристалдық тордың түйіндерінде не орналасқан?",["атомдар","молекулалар","иондар","атом-иондар мен электрондар"],0,"Атомдық торда түйіндерде атомдар тұрады, олар берік ковалентті байланыстармен байланысқан."],
+  ["Төмендегі заттардың қайсысы атомдық торлы?",["алмаз","йод","ас тұзы","мыс"],0,"Алмаз — көміртектің атомдық торлы түрі. Йод — молекулалық, ас тұзы — иондық, мыс — металдық."],
+  ["Атомдық торда атомдар қандай байланыспен байланысқан?",["ковалентті","иондық","металдық","молекулааралық тартылыс"],0,"Атомдық тордағы атомдар берік ковалентті байланыстармен байланысқан — сондықтан мұндай заттар өте қатты."],
+  ["Графит ток өткізеді, ал алмаз өткізбейді. Неге?",["графитте әр көміртектің бір электроны қабаттар бойымен еркін қозғалады","графитте иондар бар","алмаз — металл","графит — молекулалық зат"],0,"Графитте әр көміртек атомы 3 көршімен байланысқан, ал төртінші электроны қабат бойымен қозғала алады. Алмазда барлық 4 электрон байланыста."]]},
+ {n:"🧊 Молекулалық тор",q:[
+  ["Молекулалық кристалдық тордың түйіндерінде не орналасқан?",["молекулалар","атомдар","иондар","бос электрондар"],0,"Молекулалық торда түйіндерде молекулалар тұрады, мысалы мұзда — H₂O молекулалары."],
+  ["Молекулалық торлы заттарға қандай қасиет тән?",["төмен балқу температурасы","өте жоғары қаттылық","ток өткізгіштік","созылғыштық"],0,"Молекулалар арасындағы тартылыс әлсіз, сондықтан молекулалық заттар оңай балқиды және ұшқыш болады."],
+  ["«Құрғақ мұз» — қай заттың қатты күйі?",["CO₂","H₂O","N₂","NH₃"],0,"Құрғақ мұз — қатты көмірқышқыл газы CO₂. Ол −78 °C-та сұйыққа айналмай, бірден газға айналады."],
+  ["Неге молекулалық заттар оңай балқиды?",["молекулалар арасындағы тартылыс әлсіз","молекула ішіндегі ковалентті байланыс әлсіз","оларда иондар көп","оларда бос электрондар бар"],0,"Балқығанда молекулалардың өзі бұзылмайды — тек олардың арасындағы әлсіз тартылыс жеңіледі."]]},
+ {n:"🧂 Иондық тор",q:[
+  ["Иондық кристалдық тордың түйіндерінде не орналасқан?",["оң және теріс иондар","атомдар","молекулалар","бос электрондар"],0,"Иондық торда оң иондар (катиондар) мен теріс иондар (аниондар) кезектесіп орналасады."],
+  ["Төмендегі заттардың қайсысы иондық торлы?",["KCl","CO₂","Si","Cu"],0,"KCl — типтік металл калий мен типтік бейметалл хлордың қосылысы, иондық торлы."],
+  ["Иондық зат қай кезде ток өткізеді?",["ерітіндіде немесе балқымада","қатты күйде","ешқашан өткізбейді","тек қатты суықта"],0,"Қатты күйде иондар бекітулі тұрады. Ерігенде немесе балқығанда иондар еркін қозғалып, ток өткізеді."],
+  ["Неге иондық кристалды ұрғанда ол шағылады?",["қабаттар ығысқанда бірдей зарядты иондар қарсы келіп, бір-бірін тебеді","оның ішінде иондар жоқ","кристалл іштей сұйық","электрондар ұшып кетеді"],0,"Ығысу кезінде + ион + ионның, − ион − ионның қарсысына келеді — тебілу кристалды шағады. Сондықтан иондық заттар морт."]]},
+ {n:"⚙️ Металдық тор",q:[
+  ["Металдық кристалдық тордың түйіндерінде не орналасқан?",["металл атом-иондары","молекулалар","аниондар","тек бейтарап атомдар"],0,"Металдық торда түйіндерде атом-иондар, ал олардың арасында бос электрондар қозғалады."],
+  ["Металдардың ток өткізу себебі неде?",["торда бос электрондар қозғалады","иондар ерітіндіде қозғалады","протондар қозғалады","молекулалар қозғалады"],0,"Металдағы бос электрондар («электрон газы») электр өрісінде бағытталып қозғалады — бұл электр тогы."],
+  ["Қай металл бөлме температурасында сұйық күйде болады?",["сынап (Hg)","натрий","темір","алюминий"],0,"Сынап −39 °C-та балқиды, сондықтан бөлме температурасында сұйық."],
+  ["Неге металдар созылғыш (соғылғыш)?",["атом-ион қабаттары ығысқанда да бос электрондар оларды байланыстырып тұрады","металдарда байланыс жоқ","металдар молекулалардан тұрады","металдар өте жұмсақ"],0,"Металдық байланыс бағытталмаған: қабаттар ығысса да, электрон газы оларды ұстап тұрады, сондықтан металл сынбай иіледі."]]},
+ {n:"⚖️ Салыстыр!",q:[
+  ["Қай заттың балқу температурасы ең жоғары?",["алмаз","мұз","нафталин","натрий"],0,"Алмаз ≈ 3500 °C, натрий 98 °C, нафталин 80 °C, мұз 0 °C."],
+  ["Қант пен ас тұзын суда ерітті. Қайсысының ерітіндісі ток өткізеді?",["ас тұзы","қант","екеуі де","ешқайсысы"],0,"Ас тұзы (иондық) суда иондарға ыдырайды. Қант (молекулалық) ерітіндісінде иондар жоқ."],
+  ["Йод пен ас тұзын қыздырды. Қайсысы оңай буға айналады?",["йод","ас тұзы","екеуі бірдей","ешқайсысы"],0,"Йод — молекулалық зат, қыздырғанда оңай айдалады. Ас тұзы 801 °C-та ғана балқиды."],
+  ["Қай жұптағы заттардың кристалдық торы бірдей?",["NaCl және CaO","алмаз және мұз","мыс және йод","CO₂ және SiO₂"],0,"NaCl мен CaO — екеуі де иондық. CO₂ — молекулалық, ал SiO₂ — атомдық, формулалары ұқсас болса да!"]]}
+];
+var VALS=[100,200,300,400],TCOL=["var(--t0)","var(--t1)","var(--t2)","var(--t3)"],TIME=30;
+var $=function(i){return document.getElementById(i)};
+var nT=2,st={},snd=true,ac=null,timer=0;
+try{snd=localStorage.getItem("showSnd")!=="0";if(localStorage.getItem("showBig")==="1")document.body.classList.add("big")}catch(e){}
+$("sndBtn").textContent=snd?"🔊":"🔇";
+function beep(f,d,t){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function show(id){["sStart","sBoard","sEnd"].forEach(function(s){$(s).classList.toggle("on",s===id)})}
+function setup(){var h="";for(var i=0;i<nT;i++)h+='<input id="tn'+i+'" maxlength="18" value="'+(i+1)+'-команда" style="border-color:'+TCOL[i]+'" aria-label="'+(i+1)+'-команда атауы">';$("setup").innerHTML=h}
+function scores(){var h="";st.names.forEach(function(n,i){h+='<div class="sc'+(i===st.turn?" turn":"")+'" style="border-color:'+TCOL[i]+'"><span>'+esc(n)+'</span><span class="v">'+st.pts[i]+'</span></div>'});$("scores").innerHTML=h;$("turnTxt").innerHTML="Таңдайтын команда: <b style='color:"+TCOL[st.turn]+"'>"+esc(st.names[st.turn])+"</b>"}
+function board(){
+ var h="";CATS.forEach(function(c){h+='<div class="cat">'+c.n+'</div>'});
+ for(var r=0;r<4;r++)CATS.forEach(function(c,ci){var used=st.used[ci+"-"+r];h+='<button class="cell" data-c="'+ci+'" data-r="'+r+'"'+(used?" disabled":"")+'>'+VALS[r]+'</button>'});
+ $("board").innerHTML=h;
+ Array.prototype.forEach.call(document.querySelectorAll(".cell"),function(b){b.onclick=function(){ask(+b.getAttribute("data-c"),+b.getAttribute("data-r"))}});
+ scores();
+}
+function ask(ci,r){
+ st.used[ci+"-"+r]=true;var Q=CATS[ci].q[r],order=shuffle([0,1,2,3]);
+ st.q={ci:ci,r:r,Q:Q,order:order,answering:st.turn,tried:[],phase:"main"};
+ $("qmeta").textContent=CATS[ci].n+" · "+VALS[r];$("qtext").textContent=Q[0];
+ $("opts").innerHTML=order.map(function(k,i){return '<button class="opt" data-k="'+k+'"><b>'+"ABCD"[i]+'</b><span>'+esc(Q[1][k])+'</span></button>'}).join("");
+ Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.onclick=function(){pick(+b.getAttribute("data-k"),b)}});
+ $("steal").className="steal";$("expl").className="expl";$("contBtn").className="go cont";
+ who();$("qwrap").classList.add("on");beep(440,.1);startTimer();
+}
+function who(){var q=st.q;$("who").innerHTML=(q.phase==="main"?"Жауап береді: ":"Ұрлау! Жауап береді: ")+"<span style='color:"+TCOL[q.answering]+"'>"+esc(st.names[q.answering])+"</span>"+(q.phase==="steal"?" (ұпайдың жартысы)":"")}
+function startTimer(){clearInterval(timer);var t0=Date.now();$("tbar").style.width="100%";timer=setInterval(function(){var left=1-(Date.now()-t0)/(TIME*1000);$("tbar").style.width=Math.max(0,left*100)+"%";if(left<=0){clearInterval(timer);timeUp()}},100)}
+function timeUp(){if(!st.q||st.q.phase==="done")return;beep(150,.4,"square");fail(null)}
+function pick(k,btn){
+ var q=st.q;if(q.phase==="done"||q.phase==="choose")return;clearInterval(timer);
+ var val=VALS[q.r]*(q.phase==="steal"?.5:1);
+ if(k===q.Q[2]){btn.classList.add("ok");st.pts[q.answering]+=val;beep(660,.12);setTimeout(function(){beep(880,.18)},110);finish("✓ Дұрыс! <b style='color:"+TCOL[q.answering]+"'>"+esc(st.names[q.answering])+"</b> +"+val+" ұпай.")}
+ else{btn.classList.add("no");btn.disabled=true;beep(170,.3,"square");fail(k)}
+}
+function fail(){
+ var q=st.q;q.tried.push(q.answering);
+ var others=st.names.map(function(n,i){return i}).filter(function(i){return q.tried.indexOf(i)<0});
+ if(others.length&&q.phase==="main"){q.phase="choose";$("who").innerHTML="Қате! Қай команда сұрақты ұрлайды?";
+  $("steal").innerHTML=others.map(function(i){return '<button data-t="'+i+'" style="border-color:'+TCOL[i]+';color:'+TCOL[i]+'">'+esc(st.names[i])+'</button>'}).join("")+'<button data-t="-1" style="border-color:var(--line)">Ешкім</button>';
+  $("steal").className="steal on";
+  Array.prototype.forEach.call(document.querySelectorAll("#steal button"),function(b){b.onclick=function(){var t=+b.getAttribute("data-t");$("steal").className="steal";if(t<0){reveal();return}q.answering=t;q.phase="steal";who();startTimer()}});
+ }else reveal();
+}
+function reveal(){var q=st.q;Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){if(+b.getAttribute("data-k")===q.Q[2])b.classList.add("ok")});finish("Дұрыс жауап белгіленді.")}
+function finish(t){var q=st.q;q.phase="done";clearInterval(timer);Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.disabled=true});
+ $("expl").innerHTML=t+"<br>"+q.Q[3];$("expl").className="expl on";$("contBtn").className="go cont on";$("who").textContent="";}
+function back(){$("qwrap").classList.remove("on");st.turn=(st.turn+1)%nT;
+ if(Object.keys(st.used).length>=CATS.length*4)return end();board()}
+function end(){
+ show("sEnd");var idx=st.names.map(function(n,i){return i}).sort(function(a,b){return st.pts[b]-st.pts[a]});
+ var top=st.pts[idx[0]],winners=idx.filter(function(i){return st.pts[i]===top});
+ $("winTxt").textContent=winners.length>1?"Тең нәтиже! 🤝":"Жеңімпаз: "+st.names[winners[0]]+" 🏆";
+ var hs=[220,170,130,100],h="";idx.forEach(function(i,p){h+='<div class="pod" style="height:'+hs[p]+'px;background:'+TCOL[i]+';color:#0A0F2A"><span>'+(p+1)+'-орын</span><span>'+esc(st.names[i])+'</span><span class="v">'+st.pts[i]+'</span></div>'});
+ $("podium").innerHTML=h;
+ for(var c=0;c<60;c++){var e=document.createElement("i");e.className="cf";e.style.left=Math.random()*100+"vw";e.style.background=TCOL[c%4];e.style.animationDuration=(2+Math.random()*2)+"s";e.style.animationDelay=Math.random()+"s";document.body.appendChild(e);setTimeout(function(x){return function(){x.remove()}}(e),5000)}
+ beep(523,.15);setTimeout(function(){beep(659,.15)},150);setTimeout(function(){beep(784,.15)},300);setTimeout(function(){beep(1046,.35)},450);
+}
+function start(){var names=[];for(var i=0;i<nT;i++)names.push(($("tn"+i).value||(i+1)+"-команда").trim());st={names:names,pts:names.map(function(){return 0}),turn:0,used:{}};show("sBoard");board()}
+Array.prototype.forEach.call(document.querySelectorAll("#cnt button"),function(b){b.onclick=function(){nT=+b.getAttribute("data-n");Array.prototype.forEach.call(document.querySelectorAll("#cnt button"),function(x){x.classList.toggle("on",x===b)});setup()}});
+setup();
+$("startBtn").onclick=start;$("againBtn").onclick=function(){show("sStart")};$("contBtn").onclick=back;
+$("bigBtn").onclick=function(){var on=document.body.classList.toggle("big");try{localStorage.setItem("showBig",on?"1":"0")}catch(e){}};
+$("sndBtn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";try{localStorage.setItem("showSnd",snd?"1":"0")}catch(e){}};
+document.addEventListener("keydown",function(e){if(!$("qwrap").classList.contains("on"))return;var i="1234".indexOf(e.key);if(i<0)i="abcd".indexOf(e.key.toLowerCase());if(i>=0){var b=document.querySelectorAll(".opt")[i];if(b&&!b.disabled)b.click()}else if(e.key==="Enter"&&$("contBtn").classList.contains("on"))back()});
+window.__show={st:function(){return st}};
+})();
+</script>
+</body>
+</html>
