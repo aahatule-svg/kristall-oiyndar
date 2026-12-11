@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кристалл зертханасы — Кристалдық торлардың түрлері</title>
+<style>
+:root{--bg:#0E1513;--panel:#16231F;--line:#2B4038;--g:#7CF5B8;--y:#FFD36E;--c:#6FD3FF;--m:#FF8FB1;--txt:#EAF7F1;--mut:#9DB8AC;--bad:#FF6B6B}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:radial-gradient(1000px 600px at 80% -10%,#1C3A30 0%,transparent 60%),var(--bg);color:var(--txt);min-height:100vh}
+body.big{font-size:122%}
+header{display:flex;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
+header h1{flex:1;font-size:1.15em;font-weight:800}
+header h1 b{color:var(--g)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;color:inherit}
+.icon{background:var(--panel);border:1px solid var(--line);padding:8px 12px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.screen{display:none}.screen.on{display:block}
+.hero{text-align:center;padding:30px 10px}
+.hero h2{font-size:2.4em;font-weight:900}
+.hero h2 span{color:var(--g)}
+.hero p{color:var(--mut);font-size:1.12em;max-width:760px;margin:12px auto}
+.types{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0;text-align:left}
+@media(max-width:820px){.types{grid-template-columns:1fr 1fr}}
+.ty{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px;line-height:1.4}
+.ty b{display:block;font-size:1.08em;margin-bottom:4px}
+.go{background:linear-gradient(135deg,var(--g),#3CC98A);color:#06251A;font-weight:900;padding:14px 32px;font-size:1.2em}
+.lab{display:grid;grid-template-columns:330px 1fr;gap:16px}
+@media(max-width:880px){.lab{grid-template-columns:1fr}}
+.jarbox{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:center}
+.jarbox h3{font-size:1.25em;margin-bottom:6px}
+.jarbox .sub{color:var(--mut);font-size:.95em}
+.jar{width:200px;height:230px;margin:10px auto}
+.budget{font-weight:800;color:var(--y);margin-top:6px}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.tests{grid-template-columns:1fr}}
+.test{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:12px 14px;text-align:left;min-height:96px;transition:border-color .2s}
+.test:hover:not(:disabled){border-color:var(--g)}
+.test:disabled{cursor:default}
+.test .h{display:flex;justify-content:space-between;font-weight:800;font-size:1.05em}
+.test .cost{color:var(--y);font-size:.85em}
+.test .res{margin-top:6px;color:var(--mut);line-height:1.35}
+.test.done{border-color:var(--c)}
+.test.done .res{color:var(--txt)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;margin-top:14px}
+.panel h3{font-size:.85em;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:10px}
+.answers{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:700px){.answers{grid-template-columns:1fr 1fr}}
+.ans{padding:14px 8px;border-radius:14px;border:2px solid;font-weight:800;background:rgba(0,0,0,.2)}
+.ans.at{border-color:var(--c);color:var(--c)}.ans.mol{border-color:var(--g);color:var(--g)}.ans.ion{border-color:var(--y);color:var(--y)}.ans.met{border-color:var(--m);color:var(--m)}
+.ans:disabled{opacity:.45;cursor:default}
+.ans.right{background:rgba(124,245,184,.2);opacity:1}
+.ans.wrong{background:rgba(255,107,107,.2);opacity:1}
+.verdict{display:none;margin-top:12px;border-radius:14px;padding:14px;line-height:1.45}
+.verdict.good{display:block;background:rgba(124,245,184,.12);border:1px solid var(--g)}
+.verdict.bad{display:block;background:rgba(255,107,107,.12);border:1px solid var(--bad)}
+.next{margin-top:12px;background:linear-gradient(135deg,var(--c),#4E8BFF);color:#061A2A;font-weight:900;padding:12px 24px;display:none}
+.prog{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.prog i{width:20px;height:8px;border-radius:4px;background:var(--line)}
+.prog i.ok{background:var(--g)}.prog i.no{background:var(--bad)}.prog i.cur{background:var(--y)}
+.end{text-align:center;padding:24px}
+.end h2{font-size:2.2em;font-weight:900}
+.stars{font-size:3em;color:var(--y);letter-spacing:6px}
+table{margin:16px auto;border-collapse:collapse;width:100%;max-width:820px;text-align:left}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line)}
+@keyframes bub{0%{transform:translateY(0);opacity:.8}100%{transform:translateY(-120px);opacity:0}}
+.bub{animation:bub 2.4s ease-in infinite}
+</style>
+</head>
+<body>
+<header>
+  <h1>🧪 Кристалл <b>зертханасы</b></h1>
+  <span class="pill" id="hRound" hidden></span>
+  <span class="pill" id="hScore" hidden>Ұпай 0</span>
+  <button class="icon" id="bigBtn">Үлкен</button>
+  <button class="icon" id="sndBtn">🔊</button>
+</header>
+<main>
+<section class="screen on" id="sStart">
+  <div class="hero">
+    <h2>Белгісіз затты <span>тәжірибемен</span> анықта!</h2>
+    <p>Әр раундта сенің алдыңда атауы жасырылған зат тұрады. Тәжірибелер жасап, оның қасиеттерін біл және кристалдық торының түрін анықта. Тәжірибе неғұрлым аз болса — ұпай соғұрлым көп!</p>
+    <div class="types">
+      <div class="ty" style="border-color:var(--c)"><b style="color:var(--c)">Атомдық тор</b>Түйіндерде — атомдар, берік ковалентті байланыс. Өте қатты, қиын балқиды, суда ерімейді.</div>
+      <div class="ty" style="border-color:var(--g)"><b style="color:var(--g)">Молекулалық тор</b>Түйіндерде — молекулалар, әлсіз молекулааралық тартылыс. Жұмсақ, оңай балқиды, ұшқыш.</div>
+      <div class="ty" style="border-color:var(--y)"><b style="color:var(--y)">Иондық тор</b>Түйіндерде — иондар. Қатты, бірақ морт, қиын балқиды; ерітіндісі мен балқымасы ток өткізеді.</div>
+      <div class="ty" style="border-color:var(--m)"><b style="color:var(--m)">Металдық тор</b>Түйіндерде — атом-иондар, арасында бос электрондар. Жылтыр, созылғыш, ток пен жылуды жақсы өткізеді.</div>
+    </div>
+    <button class="go" id="startBtn">Зертханаға кіру ▶</button>
+  </div>
+</section>
+
+<section class="screen" id="sGame">
+  <div class="lab">
+    <div class="jarbox">
+      <h3 id="jarTitle">Белгісіз зат №1</h3>
+      <div class="sub" id="jarSub">Атауы жасырын</div>
+      <svg class="jar" viewBox="0 0 200 230" aria-hidden="true">
+        <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs>
+        <rect x="70" y="8" width="60" height="22" rx="6" fill="#3A5A4E"/>
+        <path d="M60 30h80v20c0 8 30 20 30 50v100c0 14-10 22-24 22H54c-14 0-24-8-24-22V100c0-30 30-42 30-50z" fill="url(#gl)" stroke="#7CF5B8" stroke-opacity=".5" stroke-width="3"/>
+        <g id="crystals"></g>
+        <circle class="bub" cx="80" cy="200" r="4" fill="#7CF5B8" fill-opacity=".5"/>
+        <circle class="bub" cx="120" cy="205" r="3" fill="#7CF5B8" fill-opacity=".5" style="animation-delay:1s"/>
+        <text x="100" y="150" text-anchor="middle" font-size="64" font-weight="900" fill="#fff" fill-opacity=".85" id="qmark">?</text>
+      </svg>
+      <div class="budget" id="budget">Тәжірибе: 0 · ұпай қоры 100</div>
+      <div class="prog" id="prog"></div>
+    </div>
+    <div>
+      <div class="tests" id="tests"></div>
+      <div class="panel">
+        <h3>Бұл заттың кристалдық торы қандай?</h3>
+        <div class="answers">
+          <button class="ans at" data-a="at">Атомдық</button>
+          <button class="ans mol" data-a="mol">Молекулалық</button>
+          <button class="ans ion" data-a="ion">Иондық</button>
+          <button class="ans met" data-a="met">Металдық</button>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <button class="next" id="nextBtn">Келесі зат →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="sEnd">
+  <div class="end">
+    <h2>Зертхана есебі</h2>
+    <div class="stars" id="stars"></div>
+    <p style="font-size:1.3em">Ұпай: <b id="eScore"></b> · Дұрыс: <b id="eRight"></b></p>
+    <table id="eTable"></table>
+    <button class="go" id="againBtn">Жаңа зерттеу ↺</button>
+  </div>
+</section>
+</main>
+<script>
+(function(){
+"use strict";
+var TESTS=[
+ {k:"melt",n:"🔥 Балқыту",c:15},
+ {k:"hit",n:"🔨 Балғамен ұру",c:15},
+ {k:"cur",n:"⚡ Ток өткізгіштік (қатты күйде)",c:20},
+ {k:"sol",n:"💧 Суда еріту + ерітіндіден ток",c:20},
+ {k:"look",n:"👁 Сыртқы түрі мен иісі",c:10}
+];
+var LAT={at:"атомдық",mol:"молекулалық",ion:"иондық",met:"металдық"};
+var WHY={at:"Түйіндерде атомдар, олар берік ковалентті байланыстармен байланысқан — сондықтан өте қатты және өте жоғары температурада балқиды.",
+ mol:"Түйіндерде молекулалар, олардың арасындағы тартылыс әлсіз — сондықтан төмен температурада балқиды, жұмсақ, көбі ұшқыш.",
+ ion:"Түйіндерде оң және теріс иондар — тартылыс күшті, сондықтан қатты және қиын балқиды. Ұрғанда бірдей зарядты иондар қарсы келіп, кристалл шағылады. Ерітіндісі мен балқымасы ток өткізеді.",
+ met:"Түйіндерде металл атом-иондары, ал олардың арасында бос (ортақ) электрондар — сондықтан ток пен жылуды өткізеді, созылғыш, жылтыр."};
+var S=[
+ {n:"Алмаз",f:"C",l:"at",col:"#BFEFFF",melt:"≈ 3500 °C — тіпті газ оттығында балқымайды",hit:"Өте қатты — ең қатты табиғи зат, шыныны кеседі",cur:"Ток өткізбейді",sol:"Суда ерімейді",look:"Мөлдір, жарқырайды; иісі жоқ"},
+ {n:"Графит",f:"C",l:"at",col:"#5E6670",melt:"≈ 3700 °C — өте қиын балқиды",hit:"Жұмсақ, қабаттарға оңай ажырайды (қарындаш ізі)",cur:"Ток өткізеді (қабаттар бойымен)",sol:"Суда ерімейді",look:"Сұр-қара, майлы, металдай жылтыр; иісі жоқ"},
+ {n:"Кремний",f:"Si",l:"at",col:"#7D8EA3",melt:"1410 °C",hit:"Өте қатты, бірақ сынғыш",cur:"Әлсіз өткізеді — жартылай өткізгіш",sol:"Суда ерімейді",look:"Сұр, металдай жылтыры бар кристалдар; иісі жоқ"},
+ {n:"Кварц (құм)",f:"SiO₂",l:"at",col:"#F2F2E6",melt:"1713 °C — өте қиын балқиды",hit:"Өте қатты, шыныны сызады",cur:"Ток өткізбейді",sol:"Суда ерімейді",look:"Мөлдір немесе ақ кристалдар; иісі жоқ"},
+ {n:"Мұз",f:"H₂O",l:"mol",col:"#CFF3FF",melt:"0 °C — бөлме температурасында еріп кетеді",hit:"Оңай шағылады",cur:"Ток өткізбейді",sol:"Еріген су таза күйінде ток өткізбейді",look:"Мөлдір, суық; иісі жоқ"},
+ {n:"Құрғақ мұз",f:"CO₂",l:"mol",col:"#EEF6FF",melt:"Балқымайды: −78 °C-та бірден газға айналады (айдалу)",hit:"Жұмсақ, оңай үгітіледі",cur:"Ток өткізбейді",sol:"Суда біраз ериді, ерітінді ток өткізбейді",look:"Ақ, түтін шығарады; иісі жоқ"},
+ {n:"Йод",f:"I₂",l:"mol",col:"#5B3A6E",melt:"114 °C; қыздырғанда күлгін буға айналады (айдалу)",hit:"Жұмсақ, сынғыш",cur:"Ток өткізбейді",sol:"Суда нашар ериді, ерітінді ток өткізбейді",look:"Қара-күлгін кристалдар, өткір иісі бар"},
+ {n:"Қант",f:"C₁₂H₂₂O₁₁",l:"mol",col:"#FFFFFF",melt:"≈ 186 °C, балқығанда қараяды",hit:"Сынғыш, оңай ұнтақталады",cur:"Ток өткізбейді",sol:"Суда жақсы ериді, бірақ ерітінді ток өткізбейді",look:"Ақ кристалдар, тәтті; иісі жоқ"},
+ {n:"Нафталин",f:"C₁₀H₈",l:"mol",col:"#F5F5F0",melt:"80 °C — оңай балқиды",hit:"Жұмсақ, оңай үгітіледі",cur:"Ток өткізбейді",sol:"Суда ерімейді",look:"Ақ кристалдар, өткір иісі бар (ұшқыш)"},
+ {n:"Ас тұзы",f:"NaCl",l:"ion",col:"#FFFFFF",melt:"801 °C",hit:"Қатты, бірақ морт — ұсақ кубиктерге шағылады",cur:"Қатты күйінде ток өткізбейді",sol:"Суда жақсы ериді, ерітіндісі ток өткізеді",look:"Ақ текше кристалдар; иісі жоқ"},
+ {n:"Калий хлориді",f:"KCl",l:"ion",col:"#F4F4FF",melt:"770 °C",hit:"Қатты, морт",cur:"Қатты күйінде ток өткізбейді",sol:"Суда жақсы ериді, ерітіндісі ток өткізеді",look:"Ақ кристалдар; иісі жоқ"},
+ {n:"Сөндірілмеген әк",f:"CaO",l:"ion",col:"#F3EFE6",melt:"2613 °C — өте қиын балқиды",hit:"Қатты, морт",cur:"Қатты күйінде ток өткізбейді; балқымасы өткізеді",sol:"Сумен әрекеттесіп, сілті түзеді; ерітіндісі ток өткізеді",look:"Ақ ұнтақ немесе кесектер; иісі жоқ"},
+ {n:"Кальций фториді",f:"CaF₂",l:"ion",col:"#C9B8FF",melt:"1418 °C",hit:"Қатты, морт",cur:"Қатты күйінде ток өткізбейді; балқымасы өткізеді",sol:"Суда өте нашар ериді",look:"Мөлдір немесе күлгін кристалдар (флюорит); иісі жоқ"},
+ {n:"Темір",f:"Fe",l:"met",col:"#9AA3AD",melt:"1538 °C",hit:"Мертікпейді, иіледі — соғуға болады",cur:"Ток өткізеді",sol:"Суда ерімейді",look:"Сұр, металдық жылтыры бар; иісі жоқ"},
+ {n:"Мыс",f:"Cu",l:"met",col:"#D9824A",melt:"1085 °C",hit:"Иіледі, созылады — сымға тартуға болады",cur:"Ток өте жақсы өткізеді",sol:"Суда ерімейді",look:"Қызғылт-сары металдық жылтыр; иісі жоқ"},
+ {n:"Алюминий",f:"Al",l:"met",col:"#D7DDE3",melt:"660 °C",hit:"Иіледі, жұқа фольгаға жайылады",cur:"Ток жақсы өткізеді",sol:"Суда ерімейді",look:"Күміс түсті жылтыр; иісі жоқ"},
+ {n:"Натрий",f:"Na",l:"met",col:"#C8CDD2",melt:"98 °C — оңай балқиды",hit:"Өте жұмсақ — пышақпен кесіледі",cur:"Ток жақсы өткізеді",sol:"Сумен қатты әрекеттеседі (сутек бөлінеді)",look:"Жаңа кесіндісі күміс түсті жылтыр; иісі жоқ"}
+];
+var ROUNDS=8;
+var $=function(i){return document.getElementById(i)};
+var st={},snd=true,ac=null;
+try{snd=localStorage.getItem("labSnd")!=="0";if(localStorage.getItem("labBig")==="1")document.body.classList.add("big")}catch(e){}
+$("sndBtn").textContent=snd?"🔊":"🔇";
+function beep(f,d,t){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.1,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function show(id){["sStart","sGame","sEnd"].forEach(function(s){$(s).classList.toggle("on",s===id)});$("hRound").hidden=$("hScore").hidden=id!=="sGame"}
+function pick(){
+ var by={at:[],mol:[],ion:[],met:[]};S.forEach(function(x){by[x.l].push(x)});
+ var out=[];Object.keys(by).forEach(function(k){out=out.concat(shuffle(by[k]).slice(0,2))});return shuffle(out);
+}
+function crystals(col){
+ var g=$("crystals"),h="";var pts=[[70,190],[100,196],[130,190],[84,172],[116,172],[100,154]];
+ pts.forEach(function(p,i){var s=16+(i%3)*3;h+='<polygon points="'+(p[0])+','+(p[1]-s)+' '+(p[0]+s*.8)+','+(p[1]-s*.3)+' '+(p[0]+s*.5)+','+(p[1]+s*.6)+' '+(p[0]-s*.5)+','+(p[1]+s*.6)+' '+(p[0]-s*.8)+','+(p[1]-s*.3)+'" fill="'+col+'" fill-opacity=".85" stroke="#0E1513" stroke-width="2"/>'});
+ g.innerHTML=h;
+}
+function hud(){$("hRound").textContent="Зат "+(st.i+1)+"/"+ROUNDS;$("hScore").textContent="Ұпай "+st.score;
+ var pool=Math.max(10,100-st.spent);$("budget").textContent="Тәжірибе: "+st.used+" · ұпай қоры "+pool;
+ var h="";for(var k=0;k<ROUNDS;k++){var r=st.log[k];h+='<i class="'+(r?(r.ok?"ok":"no"):k===st.i?"cur":"")+'"></i>'}$("prog").innerHTML=h}
+function load(){
+ st.cur=st.set[st.i];st.used=0;st.spent=0;st.answered=false;
+ $("jarTitle").textContent="Белгісіз зат №"+(st.i+1);$("jarSub").textContent="Атауы жасырын";$("qmark").textContent="?";crystals("#8FA89C");
+ var t=$("tests");t.innerHTML="";
+ TESTS.forEach(function(x){var b=document.createElement("button");b.className="test";b.innerHTML='<div class="h"><span>'+x.n+'</span><span class="cost">−'+x.c+'</span></div><div class="res">Нәтижені көру үшін бас</div>';
+  b.onclick=function(){if(b.disabled||st.answered)return;b.disabled=true;b.classList.add("done");st.used++;st.spent+=x.c;b.querySelector(".res").textContent=st.cur[x.k];beep(380+st.used*60,.1,"triangle");if(x.k==="look")crystals(st.cur.col);hud()};t.appendChild(b)});
+ Array.prototype.forEach.call(document.querySelectorAll(".ans"),function(a){a.disabled=false;a.classList.remove("right","wrong")});
+ $("verdict").className="verdict";$("nextBtn").style.display="none";hud();
+}
+function answer(a){
+ if(st.answered)return;
+ if(st.used===0){var v=$("verdict");v.className="verdict bad";v.innerHTML="Алдымен кемінде бір тәжірибе жаса — ғалымдар жорамалды дәлелмен тексереді!";return}
+ st.answered=true;var c=st.cur,ok=a===c.l,pts=ok?Math.max(10,100-st.spent):0;st.score+=pts;
+ st.log.push({n:c.n,f:c.f,l:c.l,a:a,ok:ok,pts:pts,used:st.used});
+ Array.prototype.forEach.call(document.querySelectorAll(".ans"),function(b){b.disabled=true;var k=b.getAttribute("data-a");if(k===c.l)b.classList.add("right");else if(k===a)b.classList.add("wrong")});
+ // reveal everything
+ Array.prototype.forEach.call(document.querySelectorAll(".test"),function(b,i){b.disabled=true;b.querySelector(".res").textContent=c[TESTS[i].k]});
+ crystals(c.col);$("jarTitle").textContent=c.n+" — "+c.f;$("jarSub").textContent=LAT[c.l]+" кристалдық тор";$("qmark").textContent="";
+ var v=$("verdict");v.className="verdict "+(ok?"good":"bad");
+ v.innerHTML=(ok?"✓ Дұрыс! +"+pts+". ":"✕ Қате. ")+"<b>"+c.n+" ("+c.f+")</b> — "+LAT[c.l]+" торлы зат.<br>"+WHY[c.l];
+ if(ok){beep(660,.12);setTimeout(function(){beep(880,.16)},100)}else beep(170,.3,"square");
+ $("nextBtn").style.display="inline-block";$("nextBtn").textContent=st.i===ROUNDS-1?"Есепті көру →":"Келесі зат →";hud();
+}
+function end(){
+ show("sEnd");var right=st.log.filter(function(l){return l.ok}).length;
+ $("eScore").textContent=st.score+" / "+ROUNDS*100;$("eRight").textContent=right+"/"+ROUNDS;
+ var r=st.score/(ROUNDS*100);$("stars").textContent=right===ROUNDS&&r>.6?"★★★":right>=6?"★★☆":"★☆☆";
+ var h="<tr><th>Зат</th><th>Торы</th><th>Сенің жауабың</th><th>Тәжірибе</th><th>Ұпай</th></tr>";
+ st.log.forEach(function(l){h+="<tr><td><b>"+l.n+"</b> ("+l.f+")</td><td>"+LAT[l.l]+"</td><td style='color:"+(l.ok?"var(--g)":"var(--bad)")+"'>"+LAT[l.a]+"</td><td>"+l.used+"</td><td>"+l.pts+"</td></tr>"});
+ $("eTable").innerHTML=h;beep(523,.15);setTimeout(function(){beep(659,.15)},150);setTimeout(function(){beep(784,.3)},300);
+}
+function start(){st={i:0,score:0,log:[],set:pick()};show("sGame");load()}
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("nextBtn").onclick=function(){if(st.i<ROUNDS-1){st.i++;load()}else end()};
+Array.prototype.forEach.call(document.querySelectorAll(".ans"),function(b){b.onclick=function(){answer(b.getAttribute("data-a"))}});
+$("bigBtn").onclick=function(){var on=document.body.classList.toggle("big");try{localStorage.setItem("labBig",on?"1":"0")}catch(e){}};
+$("sndBtn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";try{localStorage.setItem("labSnd",snd?"1":"0")}catch(e){}};
+window.__lab={st:function(){return st}};
+})();
+</script>
+</body>
+</html>
