@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Байланыс радары — Ковалентті байланыс</title>
+<style>
+:root{--bg:#070B1E;--panel:#11173A;--line:#263071;--np:#38E1FF;--p:#B57CFF;--ion:#FFB547;--txt:#EEF1FF;--mut:#A2A9D6;--good:#4BF29A;--bad:#FF5C7A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt);display:flex;flex-direction:column}
+body.big{font-size:122%}
+header{display:flex;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);z-index:5;background:rgba(7,11,30,.85)}
+header h1{flex:1;font-size:1.1em;font-weight:800}
+header h1 b{color:var(--np)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700}
+button{font:inherit;cursor:pointer;border:none;border-radius:12px;color:inherit}
+.icon{background:var(--panel);border:1px solid var(--line);padding:7px 12px}
+#field{flex:1;position:relative;overflow:hidden}
+#radar{position:absolute;inset:0;pointer-events:none;opacity:.5}
+.sweep{position:absolute;left:50%;top:40%;width:160vmax;height:160vmax;margin:-80vmax 0 0 -80vmax;background:conic-gradient(from 0deg,rgba(56,225,255,.18),transparent 40deg,transparent);border-radius:50%;animation:sw 6s linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+.ring{position:absolute;left:50%;top:40%;border:1px solid rgba(56,225,255,.15);border-radius:50%;transform:translate(-50%,-50%)}
+#cap{position:absolute;left:50%;top:0;transform:translateX(-50%);min-width:210px;padding:16px 26px;border-radius:999px;background:linear-gradient(180deg,#1E2766,#121845);border:3px solid #5D6BD6;text-align:center;box-shadow:0 0 40px rgba(93,107,214,.6);z-index:3;transition:left .35s ease-in,top .35s ease-in,opacity .35s}
+#cap .f{font-size:2.6em;font-weight:900;letter-spacing:.02em}
+#cap .n{font-size:.95em;color:var(--mut)}
+#trail{position:absolute;left:50%;top:0;width:4px;margin-left:-2px;background:linear-gradient(180deg,transparent,rgba(93,107,214,.6));z-index:2}
+.gates{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px;z-index:4}
+.gate{padding:16px 10px;border-radius:18px;font-weight:800;font-size:1.15em;text-align:center;border:3px solid;background:rgba(17,23,58,.9);line-height:1.25;position:relative}
+.gate small{display:block;font-weight:600;font-size:.75em;color:var(--mut);margin-top:4px}
+.gate kbd{position:absolute;top:8px;left:10px;font-size:.75em;opacity:.7;font-family:inherit;border:1px solid currentColor;border-radius:6px;padding:0 6px}
+.gate.np{border-color:var(--np);color:var(--np)}
+.gate.p{border-color:var(--p);color:var(--p)}
+.gate.ion{border-color:var(--ion);color:var(--ion)}
+.gate.flash-good{background:rgba(75,242,154,.25)}
+.gate.flash-bad{background:rgba(255,92,122,.25)}
+#danger{position:absolute;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--bad) 0 14px,transparent 14px 26px);z-index:3;opacity:.7}
+#toast{position:absolute;left:50%;top:18px;transform:translateX(-50%);max-width:min(760px,92%);padding:12px 18px;border-radius:14px;font-weight:600;z-index:6;display:none;text-align:center;line-height:1.4}
+#toast.good{display:block;background:rgba(75,242,154,.16);border:1px solid var(--good)}
+#toast.bad{display:block;background:rgba(255,92,122,.16);border:1px solid var(--bad)}
+.overlay{position:absolute;inset:0;background:rgba(7,11,30,.94);z-index:10;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.overlay.hide{display:none}
+.box{max-width:860px;width:100%;text-align:center}
+.box h2{font-size:2.3em;font-weight:900;line-height:1.1;margin-bottom:12px}
+.box h2 span{color:var(--np)}
+.box p{color:var(--mut);font-size:1.1em;margin:8px 0}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0;text-align:left}
+@media(max-width:700px){.cols{grid-template-columns:1fr}.gate{font-size:.95em;padding:12px 6px}#cap .f{font-size:2em}}
+.col{border-radius:16px;padding:14px;border:2px solid;background:var(--panel)}
+.col b{display:block;font-size:1.05em;margin-bottom:6px}
+.big-btn{background:linear-gradient(135deg,var(--np),#7C8CFF);color:#06102A;font-weight:900;padding:14px 30px;font-size:1.2em;border-radius:14px}
+.alt-btn{background:var(--panel);border:1px solid var(--line);padding:12px 20px;font-weight:700;margin:6px}
+.diff{display:flex;gap:8px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.diff button{background:var(--panel);border:2px solid var(--line);padding:10px 16px;font-weight:700}
+.diff button.on{border-color:var(--np);color:var(--np)}
+table{width:100%;border-collapse:collapse;margin:14px 0;text-align:left}
+td,th{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.hearts{letter-spacing:3px;color:var(--bad)}
+.stars{font-size:3em;color:var(--ion);letter-spacing:6px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.shake{animation:shake .3s}
+</style>
+</head>
+<body>
+<header>
+  <h1>📡 Байланыс <b>радары</b></h1>
+  <span class="pill" id="hScore">Ұпай 0</span>
+  <span class="pill" id="hCount">0/24</span>
+  <span class="pill hearts" id="hLives">♥♥♥</span>
+  <button class="icon" id="pauseBtn" title="Үзіліс">⏸</button>
+  <button class="icon" id="bigBtn">Үлкен</button>
+  <button class="icon" id="sndBtn">🔊</button>
+</header>
+<div id="field">
+  <div id="radar"><div class="sweep"></div><div class="ring" style="width:30vmin;height:30vmin"></div><div class="ring" style="width:60vmin;height:60vmin"></div><div class="ring" style="width:90vmin;height:90vmin"></div></div>
+  <div id="trail"></div>
+  <div id="cap"><div class="f" id="capF">H₂</div><div class="n" id="capN">сутек</div></div>
+  <div id="danger"></div>
+  <div id="toast"></div>
+  <div class="gates">
+    <button class="gate np" data-g="np"><kbd>1</kbd>Ковалентті<br>полюссіз<small>бірдей бейметалдар</small></button>
+    <button class="gate p" data-g="p"><kbd>2</kbd>Ковалентті<br>полюсті<small>әртүрлі бейметалдар</small></button>
+    <button class="gate ion" data-g="ion"><kbd>3</kbd>Иондық<small>металл + бейметалл</small></button>
+  </div>
+
+  <div class="overlay" id="ovStart"><div class="box">
+    <h2>Байланыс <span>радары</span></h2>
+    <p>Радарға заттар түсіп келеді. Әр заттың байланыс түрін анықтап, оны дұрыс қақпаға жібер — қызыл сызыққа жеткенше үлгер!</p>
+    <div class="cols">
+      <div class="col" style="border-color:var(--np)"><b style="color:var(--np)">1 · Ковалентті полюссіз</b>Бір элементтің бейметалл атомдары: H₂, O₂, N₂, Cl₂. Ортақ жұп дәл ортада.</div>
+      <div class="col" style="border-color:var(--p)"><b style="color:var(--p)">2 · Ковалентті полюсті</b>Әртүрлі бейметалдар: HCl, H₂O, NH₃. Жұп электртерістігі көп атомға ығысады.</div>
+      <div class="col" style="border-color:var(--ion)"><b style="color:var(--ion)">3 · Иондық</b>Типтік металл + типтік бейметалл: NaCl, CaO. Электрон толық ауысып, иондар түзіледі.</div>
+    </div>
+    <p>Басқару: қақпаны бас немесе <b>1 · 2 · 3</b> (← ↓ →) пернелері. 3 қателік — ойын бітеді.</p>
+    <div class="diff" id="diff"><button data-d="0" class="on">Бастауыш</button><button data-d="1">Орташа</button><button data-d="2">Жылдам</button></div>
+    <button class="big-btn" id="startBtn">Радарды қосу ▶</button>
+  </div></div>
+
+  <div class="overlay hide" id="ovPause"><div class="box"><h2>Үзіліс</h2><button class="big-btn" id="resumeBtn">Жалғастыру ▶</button></div></div>
+
+  <div class="overlay hide" id="ovEnd"><div class="box">
+    <h2 id="endTitle">Радар сеансы аяқталды</h2>
+    <div class="stars" id="stars"></div>
+    <p style="font-size:1.3em">Ұпай: <b id="endScore"></b> · Дұрыс: <b id="endRight"></b> · Ең ұзақ серия: <b id="endStreak"></b></p>
+    <div id="mist"></div>
+    <button class="big-btn" id="againBtn">Қайта ойнау ↺</button>
+  </div></div>
+</div>
+<script>
+(function(){
+"use strict";
+var ITEMS=[
+ ["H₂","сутек","np","Екі бірдей сутек атомы: ΔЭТ = 0 — полюссіз."],
+ ["O₂","оттек","np","Бірдей оттек атомдары, қос байланыс O=O — полюссіз."],
+ ["N₂","азот","np","Бірдей азот атомдары, үш еселі байланыс N≡N — полюссіз."],
+ ["Cl₂","хлор","np","Бірдей хлор атомдары: ортақ жұп ортада — полюссіз."],
+ ["F₂","фтор","np","Бірдей фтор атомдары — полюссіз."],
+ ["Br₂","бром","np","Бірдей бром атомдары — полюссіз."],
+ ["I₂","йод","np","Бірдей йод атомдары — полюссіз."],
+ ["HCl","хлорсутек","p","H (2,1) және Cl (3,0) — әртүрлі бейметалдар, ΔЭТ = 0,9 — полюсті."],
+ ["H₂O","су","p","H (2,1) және O (3,5): жұптар оттекке ығысқан — полюсті."],
+ ["NH₃","аммиак","p","N (3,0) және H (2,1): ΔЭТ = 0,9 — полюсті."],
+ ["HBr","бромсутек","p","H және Br — әртүрлі бейметалдар — полюсті."],
+ ["H₂S","күкіртсутек","p","H (2,1) және S (2,5) — әртүрлі бейметалдар — полюсті."],
+ ["CO₂","көмірқышқыл газы","p","C (2,5) және O (3,5): C=O байланыстары полюсті."],
+ ["CH₄","метан","p","C (2,5) және H (2,1): әлсіз полюсті ковалентті байланыс."],
+ ["SO₂","күкірт диоксиді","p","S (2,5) және O (3,5) — әртүрлі бейметалдар — полюсті."],
+ ["PCl₃","фосфор хлориді","p","P (2,1) және Cl (3,0) — полюсті."],
+ ["CCl₄","төрт хлорлы көміртек","p","C (2,5) және Cl (3,0) — әртүрлі бейметалдар — полюсті."],
+ ["NaCl","ас тұзы","ion","Na — металл, Cl — бейметалл: ΔЭТ = 2,1 — иондық."],
+ ["KCl","калий хлориді","ion","K (0,8) металл, Cl (3,0) бейметалл: ΔЭТ = 2,2 — иондық."],
+ ["NaF","натрий фториді","ion","Na (0,9) және F (4,0): ΔЭТ = 3,1 — иондық."],
+ ["CaO","кальций оксиді","ion","Ca — металл, O — бейметалл: ΔЭТ = 2,5 — иондық."],
+ ["MgO","магний оксиді","ion","Mg (1,2) және O (3,5): ΔЭТ = 2,3 — иондық."],
+ ["KBr","калий бромиді","ion","K (0,8) және Br (2,8): ΔЭТ = 2,0 — иондық."],
+ ["CaCl₂","кальций хлориді","ion","Ca (1,0) және Cl (3,0): ΔЭТ = 2,0 — иондық."],
+ ["LiF","литий фториді","ion","Li (1,0) және F (4,0): ΔЭТ = 3,0 — иондық."],
+ ["Na₂O","натрий оксиді","ion","Na (0,9) және O (3,5): ΔЭТ = 2,6 — иондық."],
+ ["CsF","цезий фториді","ion","Cs (0,7) және F (4,0): ΔЭТ = 3,3 — ең айқын иондық байланыс."]
+];
+var NAME={np:"ковалентті полюссіз",p:"ковалентті полюсті",ion:"иондық"};
+var TOTAL=24,SPEED=[[9000,5200],[7000,3800],[5200,2800]];
+var $=function(i){return document.getElementById(i)};
+var field=$("field"),cap=$("cap"),trail=$("trail"),danger=$("danger");
+var st={},diff=0,raf=0,snd=true,ac=null;
+try{snd=localStorage.getItem("radSnd")!=="0";if(localStorage.getItem("radBig")==="1")document.body.classList.add("big")}catch(e){}
+$("sndBtn").textContent=snd?"🔊":"🔇";
+function beep(f,d,t){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function deck(){
+ // balanced: 8 of each kind
+ var by={np:[],p:[],ion:[]};ITEMS.forEach(function(x){by[x[2]].push(x)});
+ var out=[];["np","p","ion"].forEach(function(k){var a=shuffle(by[k].slice());while(a.length<8)a=a.concat(shuffle(by[k].slice()));out=out.concat(a.slice(0,8))});
+ shuffle(out);for(var i=1;i<out.length;i++)if(out[i][0]===out[i-1][0]){var j=(i+3)%out.length,t=out[i];out[i]=out[j];out[j]=t}
+ return out;
+}
+function geom(){var h=field.clientHeight,gh=document.querySelector(".gates").offsetHeight;return{top:12,bottom:h-gh-cap.offsetHeight-22}}
+function hud(){$("hScore").textContent="Ұпай "+st.score;$("hCount").textContent=Math.min(st.n,TOTAL)+"/"+TOTAL;$("hLives").textContent="♥".repeat(st.lives)+"♡".repeat(3-st.lives)}
+function next(){
+ if(st.n>=TOTAL||st.lives<=0)return end();
+ st.cur=st.deck[st.n];st.n++;st.busy=false;
+ $("capF").textContent=st.cur[0];$("capN").textContent=st.cur[1];
+ cap.style.transition="none";cap.style.left="50%";cap.style.opacity="1";cap.style.borderColor="#5D6BD6";
+ var g=geom();cap.style.top=g.top+"px";
+ var s=SPEED[diff],k=(st.n-1)/(TOTAL-1);st.dur=s[0]+(s[1]-s[0])*k;
+ st.t0=performance.now();st.elapsedBefore=0;danger.style.top=(g.bottom+cap.offsetHeight+4)+"px";
+ hud();void cap.offsetWidth;cap.style.transition="";
+}
+function frame(now){
+ raf=requestAnimationFrame(frame);
+ if(st.paused||st.busy||!st.cur)return;
+ var g=geom(),t=(now-st.t0)/st.dur;
+ if(t>=1){choose(null);return}
+ var y=g.top+(g.bottom-g.top)*t;
+ cap.style.transition="none";cap.style.top=y+"px";trail.style.height=y+"px";
+ if(t>.75)cap.style.borderColor="#FF5C7A";
+}
+function toast(html,c){var e=$("toast");e.className=c;e.innerHTML=html;clearTimeout(st.tt);st.tt=setTimeout(function(){e.className=""},c==="bad"?3200:1600)}
+function choose(g){
+ if(!st.cur||st.busy||st.paused)return;st.busy=true;
+ var it=st.cur,right=g===it[2];
+ var gate=g?document.querySelector('.gate[data-g="'+g+'"]'):null;
+ if(gate){var r=gate.getBoundingClientRect(),fr=field.getBoundingClientRect();cap.style.transition="";cap.style.left=(r.left-fr.left+r.width/2)+"px";cap.style.top=(r.top-fr.top-10)+"px";cap.style.opacity="0"}
+ else{cap.style.transition="";cap.style.opacity="0"}
+ if(right){st.streak++;st.best=Math.max(st.best,st.streak);var tleft=1-(performance.now()-st.t0)/st.dur,pts=50+Math.round(Math.max(0,tleft)*50)+Math.min(st.streak-1,5)*10;st.score+=pts;st.right++;
+  beep(620+st.streak*30,.1);setTimeout(function(){beep(900,.12)},90);
+  toast("✓ "+it[0]+" — "+NAME[it[2]]+" · +"+pts+(st.streak>2?" · серия ×"+st.streak:""),"good");
+  gate.classList.add("flash-good");setTimeout(function(){gate.classList.remove("flash-good")},350);
+ }else{st.streak=0;st.lives--;st.miss.push({it:it,g:g});beep(160,.3,"square");
+  toast("✕ "+it[0]+" — "+NAME[it[2]]+(g?"":" (уақыт бітті)")+"<br><small>"+it[3]+"</small>","bad");
+  if(gate){gate.classList.add("flash-bad");setTimeout(function(){gate.classList.remove("flash-bad")},350)}
+  field.classList.add("shake");setTimeout(function(){field.classList.remove("shake")},320);
+ }
+ hud();trail.style.height="0";
+ setTimeout(next,right?520:1500);
+}
+function end(){
+ st.cur=null;st.over=true;
+ $("endTitle").textContent=st.lives<=0?"Радар сөнді! 3 қателік":"Радар сеансы аяқталды!";
+ $("endScore").textContent=st.score;$("endRight").textContent=st.right+"/"+st.n;$("endStreak").textContent=st.best;
+ var r=st.right/TOTAL;$("stars").textContent=r>=.9?"★★★":r>=.65?"★★☆":"★☆☆";
+ var h="";if(st.miss.length){h='<table><tr><th>Зат</th><th>Сенің жауабың</th><th>Түсіндірме</th></tr>';st.miss.forEach(function(m){h+="<tr><td><b>"+m.it[0]+"</b></td><td>"+(m.g?NAME[m.g]:"үлгермедің")+"</td><td>"+m.it[3]+"</td></tr>"});h+="</table>"}else h="<p>Бірде-бір қате жоқ — керемет!</p>";
+ $("mist").innerHTML=h;$("ovEnd").classList.remove("hide");
+}
+function start(){st={score:0,n:0,lives:3,streak:0,best:0,right:0,miss:[],deck:deck(),paused:false};["ovStart","ovEnd","ovPause"].forEach(function(i){$(i).classList.add("hide")});next();if(!raf)raf=requestAnimationFrame(frame)}
+function pause(on){if(!st.cur||st.over)return;if(on){st.paused=true;st.pauseAt=performance.now();$("ovPause").classList.remove("hide")}else{st.paused=false;st.t0+=performance.now()-st.pauseAt;$("ovPause").classList.add("hide")}}
+Array.prototype.forEach.call(document.querySelectorAll(".gate"),function(b){b.addEventListener("click",function(){choose(b.getAttribute("data-g"))})});
+Array.prototype.forEach.call(document.querySelectorAll("#diff button"),function(b){b.onclick=function(){diff=+b.getAttribute("data-d");Array.prototype.forEach.call(document.querySelectorAll("#diff button"),function(x){x.classList.toggle("on",x===b)})}});
+$("startBtn").onclick=start;$("againBtn").onclick=start;
+$("pauseBtn").onclick=function(){pause(!st.paused)};$("resumeBtn").onclick=function(){pause(false)};
+$("bigBtn").onclick=function(){var on=document.body.classList.toggle("big");try{localStorage.setItem("radBig",on?"1":"0")}catch(e){}};
+$("sndBtn").onclick=function(){snd=!snd;this.textContent=snd?"🔊":"🔇";try{localStorage.setItem("radSnd",snd?"1":"0")}catch(e){}};
+document.addEventListener("keydown",function(e){
+ var k=e.key;if(k==="1"||k==="ArrowLeft")choose("np");else if(k==="2"||k==="ArrowDown")choose("p");else if(k==="3"||k==="ArrowRight")choose("ion");
+ else if(k===" "||k==="p"){e.preventDefault();pause(!st.paused)}else if(k==="Enter"&&!$("ovStart").classList.contains("hide"))start();
+});
+document.addEventListener("visibilitychange",function(){if(document.hidden&&st.cur&&!st.paused)pause(true)});
+window.__rad={st:function(){return st},choose:choose};
+})();
+</script>
+</body>
+</html>
