@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Сиқырлы кристалл ұстаханасы 3D</title>
+<style>
+:root{--gold:#ffd27a;--teal:#2ec4b6;--coral:#ff7a6b;--ink:#eef0ff;--panel:rgba(22,16,52,.78);--line:rgba(255,210,122,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",system-ui,Roboto,"Noto Sans",Arial,sans-serif;color:var(--ink);background:#090620;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+/* ---------- magic background ---------- */
+#sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+ background:radial-gradient(ellipse at 20% 10%,#3b1f7a 0%,transparent 55%),radial-gradient(ellipse at 85% 30%,#123a6e 0%,transparent 50%),radial-gradient(ellipse at 50% 110%,#5a1f5e 0%,transparent 60%),linear-gradient(#0d0830,#070418)}
+.stars{position:absolute;left:0;top:0;width:2px;height:2px;border-radius:50%;background:transparent;animation:tw 4s ease-in-out infinite alternate}
+.stars.b{animation-delay:-2s;animation-duration:5s}
+@keyframes tw{from{opacity:.35}to{opacity:1}}
+.isle{position:absolute;opacity:.55;animation:fl 9s ease-in-out infinite alternate}
+.isle.i2{animation-duration:12s;animation-delay:-4s;opacity:.4}
+.isle.i3{animation-duration:10s;animation-delay:-7s;opacity:.35}
+@keyframes fl{from{transform:translateY(-10px)}to{transform:translateY(14px)}}
+.rune{position:absolute;font-size:28px;color:#9ff;text-shadow:0 0 8px #6ff,0 0 18px #39f;opacity:.2;animation:rg 5s ease-in-out infinite}
+@keyframes rg{0%,100%{opacity:.12;transform:translateY(0)}50%{opacity:.55;transform:translateY(-8px)}}
+/* ---------- layout ---------- */
+#app{position:relative;z-index:1;display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:clamp(16px,1.6vw,26px);letter-spacing:.3px;text-shadow:0 0 12px rgba(255,210,122,.5)}
+.logo svg{width:clamp(30px,2.6vw,44px);height:auto;filter:drop-shadow(0 0 6px #8ff)}
+.logo small{display:block;font-weight:500;font-size:.55em;opacity:.75;letter-spacing:0;text-shadow:none}
+.tabs{display:flex;gap:6px;margin-left:auto;background:rgba(0,0,0,.25);padding:4px;border-radius:14px;border:1px solid var(--line)}
+.tab{padding:9px 16px;border-radius:10px;font-weight:700;font-size:clamp(13px,1vw,18px);opacity:.75;transition:.2s;white-space:nowrap}
+.tab:hover{opacity:1;background:rgba(255,255,255,.06)}
+.tab.on{opacity:1;background:linear-gradient(135deg,#ffcf6e,#ff8f5a);color:#2a1400;box-shadow:0 0 14px rgba(255,180,90,.55)}
+.hud{display:flex;gap:8px;align-items:center}
+.pill{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:12px;background:rgba(0,0,0,.3);border:1px solid var(--line);font-weight:800;font-size:clamp(14px,1vw,18px)}
+.gem{width:16px;height:16px;background:linear-gradient(135deg,#9ff,#39f 55%,#a6f);clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);display:inline-block}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,27vw,470px);gap:14px;padding:0 14px 14px}
+.stage{position:relative;border-radius:22px;overflow:hidden;min-height:320px;border:1px solid var(--line);
+ background:radial-gradient(circle at 50% 45%,rgba(70,50,150,.55),rgba(12,8,40,.92) 70%);box-shadow:inset 0 0 60px rgba(120,80,255,.25),0 10px 40px rgba(0,0,0,.4)}
+#cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+#cv.drag{cursor:grabbing}
+.stTop{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.stTitle{font-size:clamp(16px,1.5vw,28px);font-weight:800;text-shadow:0 2px 10px #000}
+.stTitle span{display:block;font-size:.6em;font-weight:600;color:var(--gold)}
+.stCtl{position:absolute;left:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap}
+.cbtn{padding:8px 12px;border-radius:12px;background:rgba(10,6,30,.7);border:1px solid var(--line);font-weight:700;font-size:clamp(12px,.9vw,16px);backdrop-filter:blur(4px)}
+.cbtn.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(255,210,122,.35)}
+.hint{position:absolute;right:14px;bottom:14px;font-size:12px;opacity:.6;pointer-events:none;text-align:right}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle,rgba(255,255,230,.95),rgba(255,190,80,.6) 35%,transparent 70%)}
+#flash.go{animation:fx 1.2s ease-out}
+@keyframes fx{0%{opacity:0}12%{opacity:1}100%{opacity:0}}
+.banner{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-size:clamp(24px,3vw,54px);font-weight:900;color:#fff7d6;text-shadow:0 0 20px #ffb347,0 0 40px #ff7a00;white-space:nowrap;transition:.4s}
+.banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.timer{height:10px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden;width:min(320px,40vw)}
+.timer i{display:block;height:100%;background:linear-gradient(90deg,#ff6b6b,#ffd27a,#5ef2c2);transform-origin:left;transition:transform .2s linear}
+/* ---------- panel ---------- */
+aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-right:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;backdrop-filter:blur(6px)}
+.master{display:flex;gap:10px;align-items:flex-end}
+.master svg{flex:0 0 auto;width:clamp(64px,5vw,92px);height:auto;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.bubble{position:relative;flex:1;background:#fff8e6;color:#3a2306;border-radius:16px;padding:10px 13px;font-size:clamp(13px,.95vw,17px);line-height:1.35;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.bubble:before{content:"";position:absolute;left:-9px;bottom:14px;border:9px solid transparent;border-right-color:#fff8e6;border-left:0}
+.bubble b{color:#a2410f}
+.bubble.pop{animation:pp .35s}
+@keyframes pp{0%{transform:scale(.92)}60%{transform:scale(1.03)}}
+h3{margin:0 0 8px;font-size:clamp(15px,1.1vw,20px);color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mbtn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);font-size:clamp(13px,.9vw,16px);font-weight:600;text-align:left;transition:.15s}
+.mbtn:hover{background:rgba(255,255,255,.1)}
+.mbtn.on{border-color:var(--gold);background:rgba(255,210,122,.15)}
+.dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto;box-shadow:inset -3px -3px 5px rgba(0,0,0,.35)}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.85em;font-weight:800;color:#1a0f00}
+.t-ion{background:#ff9f7a}.t-atom{background:#8fd3ff}.t-mol{background:#b9f28b}.t-met{background:#ffd27a}
+.info dl{margin:8px 0 0;display:grid;gap:6px}
+.info dt{font-weight:800;color:#bfc7ff;font-size:.85em;text-transform:uppercase;letter-spacing:.4px}
+.info dd{margin:0 0 4px;line-height:1.4;font-size:clamp(13px,.95vw,17px)}
+.info ul{margin:2px 0 4px;padding-left:20px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:.9em}
+.legend span{display:flex;align-items:center;gap:5px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ans{padding:16px 10px;border-radius:16px;font-weight:800;font-size:clamp(15px,1.2vw,22px);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:2px solid rgba(255,255,255,.15);transition:.15s;min-height:62px}
+.ans:hover:not(:disabled){transform:translateY(-2px);border-color:var(--gold)}
+.ans:disabled{cursor:default}
+.ans.ok{background:linear-gradient(160deg,#2fbf71,#16804a);border-color:#8fffbf}
+.ans.bad{background:linear-gradient(160deg,#d6455b,#8a1f30);border-color:#ff9aa8}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.stats .pill{font-size:14px;padding:6px 10px}
+.go{display:block;width:100%;padding:14px;border-radius:14px;font-weight:900;font-size:clamp(16px,1.2vw,22px);background:linear-gradient(135deg,#ffcf6e,#ff8f5a);color:#2a1400;box-shadow:0 4px 18px rgba(255,150,80,.45)}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pal .mbtn{padding:11px 10px}
+.pal .mbtn.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.lv{display:flex;flex-wrap:wrap;gap:6px}
+.lv .mbtn{flex:1 1 30%;justify-content:center;font-size:13px;padding:8px 6px}
+.lv .done:after{content:" \2713";color:#8fffbf}
+.shelf{display:flex;gap:10px;flex-wrap:wrap;padding:10px;border-radius:14px;min-height:84px;background:linear-gradient(transparent 78%,rgba(120,70,30,.85) 78%,rgba(70,40,15,.95));border:1px solid rgba(255,200,120,.2)}
+.cr{width:56px;text-align:center;font-size:11px;font-weight:700;line-height:1.1}
+.cr i{display:block;width:34px;height:44px;margin:0 auto 4px;clip-path:polygon(50% 0,100% 30%,85% 100%,15% 100%,0 30%);box-shadow:0 0 14px currentColor;animation:glo 2.4s ease-in-out infinite alternate}
+.cr.empty i{background:rgba(255,255,255,.08)!important;animation:none}
+.cr.empty{opacity:.45}
+@keyframes glo{to{filter:brightness(1.35)}}
+.prog{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 10px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,#8fd3ff,#ffd27a);transition:width .3s}
+.muted{opacity:.7;font-size:.9em}
+@media (max-width:860px){
+ #app{height:auto;min-height:100vh}
+ main{grid-template-columns:1fr;padding:0 10px 12px}
+ .stage{height:50vh;min-height:300px}
+ aside{overflow:visible}
+ header{padding:8px 10px;gap:8px}
+ .tabs{order:3;width:100%;margin-left:0}
+ .tab{flex:1;padding:9px 4px;text-align:center}
+ .hud{margin-left:auto}
+ .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="sky">
+ <div class="stars" id="st1"></div><div class="stars b" id="st2"></div>
+ <svg class="isle" style="left:3%;top:62%;width:220px" viewBox="0 0 220 120"><path d="M10 40 Q110 10 210 40 L170 60 Q140 110 110 118 Q80 110 50 60Z" fill="#3c2a5e"/><path d="M10 40 Q110 10 210 40 Q110 52 10 40Z" fill="#3fae7b"/><circle cx="70" cy="22" r="14" fill="#2f8a62"/><circle cx="150" cy="24" r="10" fill="#2f8a62"/><path d="M110 70 l6 22 -6 14 -6-14z" fill="#7ff" opacity=".8"/></svg>
+ <svg class="isle i2" style="right:4%;top:12%;width:170px" viewBox="0 0 220 120"><path d="M10 40 Q110 10 210 40 L170 60 Q140 110 110 118 Q80 110 50 60Z" fill="#33285a"/><path d="M10 40 Q110 10 210 40 Q110 52 10 40Z" fill="#4bb589"/><rect x="95" y="4" width="22" height="30" fill="#6b4b8f"/><path d="M90 6 l16-14 16 14z" fill="#a46bd6"/></svg>
+ <svg class="isle i3" style="left:40%;top:80%;width:140px" viewBox="0 0 220 120"><path d="M10 40 Q110 10 210 40 L170 60 Q140 110 110 118 Q80 110 50 60Z" fill="#2d2350"/><path d="M10 40 Q110 10 210 40 Q110 52 10 40Z" fill="#3a9c74"/></svg>
+ <div id="runes"></div>
+</div>
+<div id="app">
+<header>
+ <div class="logo"><svg viewBox="0 0 40 48"><path d="M20 2 L36 16 L30 46 L10 46 L4 16Z" fill="#7ff" opacity=".85"/><path d="M20 2 L28 16 L20 46 L12 16Z" fill="#fff" opacity=".5"/><path d="M4 16 H36" stroke="#fff" stroke-width="1.5" opacity=".7"/></svg>
+  <div>Сиқырлы кристалл ұстаханасы 3D<small>Химия, 8-сынып · Кристалдық торлардың түрлері</small></div></div>
+ <nav class="tabs" id="tabs">
+  <button class="tab on" data-m="lab">Зертхана</button>
+  <button class="tab" data-m="quiz">Тапқыр көз</button>
+  <button class="tab" data-m="build">Құрастыр</button>
+ </nav>
+ <div class="hud">
+  <div class="pill" title="Асыл тастар"><i class="gem"></i><span id="gems">0</span></div>
+  <button class="pill" id="mute" title="Дыбыс">♪ <span id="muteT">Қосулы</span></button>
+ </div>
+</header>
+<main>
+ <section class="stage" id="stage">
+  <canvas id="cv" aria-label="3D кристалл моделі"></canvas>
+  <div class="stTop"><div class="stTitle" id="stTitle"></div><div id="stRight"></div></div>
+  <div class="stCtl" id="stCtl">
+   <button class="cbtn on" id="bRot">⟳ Автоайналу</button>
+   <button class="cbtn on" id="bLab">Aa Белгілер</button>
+   <button class="cbtn" id="bReset">⌖ Қалпына келтіру</button>
+  </div>
+  <div class="hint">Айналдыру — тартып жылжыт · Үлкейту — дөңгелек / екі саусақ</div>
+  <div id="flash"></div>
+  <div class="banner" id="banner"></div>
+ </section>
+ <aside>
+  <div class="card master">
+   <svg viewBox="0 0 90 110" aria-label="Шебер Тас">
+    <path d="M45 2 L70 52 H20Z" fill="#7b3fc4"/><path d="M45 2 L58 30 L40 26Z" fill="#a46bd6"/><circle cx="45" cy="4" r="4" fill="#ffd27a"/>
+    <path d="M38 22 l3 6 6 0 -5 4 2 6 -6-4 -6 4 2-6 -5-4 6 0z" fill="#ffd27a" transform="translate(4 6) scale(.6)"/>
+    <rect x="18" y="50" width="54" height="8" rx="4" fill="#5a2d94"/>
+    <circle cx="45" cy="66" r="15" fill="#f5c9a0"/>
+    <circle cx="39" cy="63" r="2.3" fill="#2a1a10"/><circle cx="51" cy="63" r="2.3" fill="#2a1a10"/>
+    <ellipse cx="45" cy="70" rx="5" ry="4" fill="#e8a27a"/>
+    <path d="M27 70 Q45 120 63 70 Q55 80 45 78 Q35 80 27 70Z" fill="#f4f1ea"/>
+    <path d="M36 75 Q45 80 54 75" stroke="#c9c2b5" fill="none"/>
+    <rect x="20" y="86" width="50" height="22" rx="8" fill="#2d6a8f"/>
+    <rect x="66" y="70" width="5" height="34" rx="2" fill="#8a5a2b"/><path d="M60 64 h17 v9 h-17z" fill="#9aa3ad"/>
+   </svg>
+   <div class="bubble" id="bubble">Сәлем, шәкірт!</div>
+  </div>
+  <div id="panel"></div>
+ </aside>
+</main>
+</div>
+<script>
+"use strict";
+/* ================= storage & sound ================= */
+const SAVE_KEY="crystalForge3d_v1";
+let S={gems:0,best:0,coll:[],muted:false};
+try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(d)S=Object.assign(S,d);}catch(e){}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+let AC=null;
+function ac(){if(S.muted)return null;try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){return null}return AC}
+function tone(f,d,type,v,delay,f2){const a=ac();if(!a)return;const t=a.currentTime+(delay||0);const o=a.createOscillator(),g=a.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(d,v){const a=ac();if(!a)return;const n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource(),g=a.createGain(),fl=a.createBiquadFilter();fl.type="bandpass";fl.frequency.value=900;s.buffer=b;g.gain.value=v||.3;s.connect(fl).connect(g).connect(a.destination);s.start()}
+const SFX={
+ click(){tone(660,.08,"triangle",.08)},
+ ok(){[523,659,784].forEach((f,i)=>tone(f,.18,"triangle",.14,i*.08))},
+ bad(){tone(180,.3,"sawtooth",.08,0,110)},
+ place(){tone(880,.12,"sine",.12,0,1320)},
+ forge(){noise(.5,.35);[392,523,659,784,1046].forEach((f,i)=>tone(f,.5,"triangle",.12,.15+i*.09))},
+ tick(){tone(1200,.04,"square",.03)},
+ win(){[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.22,"triangle",.13,i*.12))}
+};
+/* ================= background ================= */
+(function(){let a=[],b=[];for(let i=0;i<160;i++){const s=`${(Math.random()*100).toFixed(1)}vw ${(Math.random()*100).toFixed(1)}vh 0 ${Math.random()<.15?1:0}px rgba(255,255,255,${(.4+Math.random()*.6).toFixed(2)})`;(i%2?a:b).push(s)}
+document.getElementById("st1").style.boxShadow=a.join(",");document.getElementById("st2").style.boxShadow=b.join(",");
+const R="ᚠᚢᚦᚨᚱᚲᚷᚹᚺᛃᛇᛉ✧",rn=document.getElementById("runes");for(let i=0;i<12;i++){const e=document.createElement("span");e.className="rune";e.textContent=R[i%R.length];e.style.left=(4+Math.random()*92)+"%";e.style.top=(5+Math.random()*90)+"%";e.style.animationDelay=(-Math.random()*5)+"s";e.style.fontSize=(18+Math.random()*24)+"px";rn.appendChild(e)}})();
+/* ================= chemistry data ================= */
+const TYPES={ion:{n:"Иондық",c:"t-ion"},atom:{n:"Атомдық",c:"t-atom"},mol:{n:"Молекулалық",c:"t-mol"},met:{n:"Металдық",c:"t-met"}};
+const COL={na:"#ff7a6b",cl:"#2ec4b6",cd:"#a8e6ff",cg:"#8d99ae",o:"#ff4d5e",h:"#f2f4f8",cc:"#5c6475",i:"#9b5de5",cu:"#e0894a",fe:"#b8c2cc",gas:"#7df9ff"};
+const INFO={
+ nacl:{name:"Ас тұзы",f:"NaCl",t:"ion",legend:[["na","Na⁺ катионы"],["cl","Cl⁻ анионы"]],
+  nodes:"Na⁺ катиондары мен Cl⁻ аниондары кезектесіп орналасқан. Әр ионды қарама-қарсы зарядты 6 ион қоршайды.",
+  bond:"Иондық байланыс — қарама-қарсы зарядталған иондардың электростатикалық тартылысы.",
+  props:["Қатты, бірақ морт — соққыдан шағылады","Балқу температурасы жоғары (801 °C), ұшқыш емес","Суда жақсы ериді; балқымасы мен ерітіндісі электр тогын өткізеді"],
+  ex:"NaCl, KCl, KBr, CaF₂, CaO, NaOH — тұздар, сілтілер, типтік металдардың оксидтері",
+  hint:"Үлкен жасыл-көгілдір шарлар — Cl⁻, кішкентай маржан түсті шарлар — Na⁺. Олар шахмат тақтасындай кезектеседі!"},
+ diamond:{name:"Алмаз",f:"C",t:"atom",legend:[["cd","C атомы"]],
+  nodes:"Көміртек атомдары. Әр атом 4 көршісімен тетраэдр бойынша байланысқан.",
+  bond:"Ковалентті полюссіз байланыс — бүкіл кристалл бір «алып молекула» сияқты.",
+  props:["Ең қатты табиғи зат","Балқу температурасы өте жоғары (≈3500 °C)","Суда ерімейді, электр тогын өткізбейді"],
+  ex:"Алмаз, кремний Si, бор B, кварц SiO₂, карборунд SiC",
+  hint:"Әр C атомынан тура 4 байланыс шығады — тетраэдр! Сондықтан алмаз сонша қатты."},
+ graphite:{name:"Графит",f:"C",t:"atom",legend:[["cg","C атомы"]],
+  nodes:"Көміртек атомдары алтыбұрышты жазық қабаттар түзеді.",
+  bond:"Қабат ішінде — берік ковалентті байланыс; қабаттар арасында — әлсіз әрекеттесу (үзік сызықтар).",
+  props:["Жұмсақ, қабаттарға оңай бөлінеді — қарындаш ізі","Электр тогын өткізеді (бос электрондар есебінен)","Балқу температурасы өте жоғары (≈3700 °C)"],
+  ex:"Графит, графен; көміртектің аллотропиялық түрөзгерісі",
+  hint:"Алмаз бен графит — екеуі де көміртек! Айырмашылығы — атомдардың торда орналасуында."},
+ ice:{name:"Мұз",f:"H₂O",t:"mol",legend:[["o","O атомы"],["h","H атомы"]],
+  nodes:"H₂O молекулалары. Әр молекула 4 көршісімен сутектік байланыс арқылы алтыбұрышты «ажурлы» тор түзеді.",
+  bond:"Молекула ішінде — ковалентті полюсті; молекулалар арасында — сутектік байланыс (үзік сызықтар).",
+  props:["Балқу температурасы төмен (0 °C)","Торында қуыстар көп, сондықтан мұздың тығыздығы судан аз — мұз суда жүзеді","Электр тогын іс жүзінде өткізбейді"],
+  ex:"Мұз, қант (сахароза), глюкоза",
+  hint:"Үзік көгілдір сызықтар — сутектік байланыстар. Олар молекулаларды алтыбұрышты торға ұстап тұр."},
+ co2:{name:"Құрғақ мұз",f:"CO₂",t:"mol",legend:[["cc","C атомы"],["o","O атомы"]],
+  nodes:"Сызықтық O=C=O молекулалары куб ұяшықтың төбелері мен жақтарының центрлерінде орналасқан.",
+  bond:"Молекула ішінде — ковалентті полюсті; молекулалар арасында — әлсіз молекулааралық күштер.",
+  props:["−78,5 °C-та сублимацияланады — сұйықтыққа айналмай, бірден газға өтеді","Жұмсақ, ұшқыш","Электр тогын өткізбейді"],
+  ex:"Құрғақ мұз CO₂, нафталин, қатты оттек O₂",
+  hint:"Әр «таяқша» — бір бүтін CO₂ молекуласы. Тор түйіндерінде атомдар емес, молекулалар тұр!"},
+ iodine:{name:"Йод",f:"I₂",t:"mol",legend:[["i","I атомы"]],
+  nodes:"I₂ молекулалары, қабаттарда кезектесе көлбеу орналасқан.",
+  bond:"Молекула ішінде — ковалентті полюссіз; молекулалар арасында — әлсіз молекулааралық күштер.",
+  props:["Қыздырғанда айдалады (сублимация) — күлгін бу түзеді","Балқу температурасы салыстырмалы төмен (114 °C)","Суда нашар, спиртте жақсы ериді (йод тұнбасы)"],
+  ex:"Йод I₂, ақ фосфор P₄, ромбылы күкірт S₈, нафталин",
+  hint:"Йодтың күлгін «гантельдері» — I₂ молекулалары. Олардың арасындағы күш әлсіз, сондықтан йод оңай буланады."},
+ cu:{name:"Мыс",f:"Cu",t:"met",legend:[["cu","Cu атомдары мен иондары"],["gas","еркін электрондар"]],
+  nodes:"Металл атомдары мен катиондары; олардың арасында еркін қозғалатын электрондар — «электрондық газ». Тор — қырынан центрленген куб (ҚЦК).",
+  bond:"Металдық байланыс — катиондар мен ортақ еркін электрондардың тартылысы.",
+  props:["Электр тогы мен жылуды өте жақсы өткізеді","Иілгіш, созылғыш (пластикалық) — сым жасауға болады","Металдық жылтыры бар"],
+  ex:"Cu, Al, Ag, Au, Ni — қырынан центрленген куб торлы металдар",
+  hint:"Жылтыраған көгілдір нүктелер — электрондық газ. Олар бүкіл металл бойымен еркін қозғалады!"},
+ fe:{name:"Темір",f:"Fe",t:"met",legend:[["fe","Fe атомдары мен иондары"],["gas","еркін электрондар"]],
+  nodes:"Металл атомдары мен катиондары, арасында электрондық газ. α-темір торы — көлемінен центрленген куб (КЦК).",
+  bond:"Металдық байланыс.",
+  props:["Электр тогы мен жылуды өткізеді","Созылғыш, соғуға келеді; магнитке тартылады","Балқу температурасы жоғары (1538 °C)"],
+  ex:"Fe (α), Na, K, Cr, W — көлемінен центрленген куб торлы металдар",
+  hint:"Кубтың әр төбесінде және дәл ортасында бір атом — бұл көлемінен центрленген куб."}
+};
+const ORDER=["nacl","diamond","graphite","ice","co2","iodine","cu","fe"];
+/* ================= model generators ================= */
+function mk(){return{atoms:[],bonds:[],gas:false}}
+function A(m,x,y,z,r,k,l,g){m.atoms.push({p:[x,y,z],r,k,l,g:g==null?m.atoms.length:g});return m.atoms.length-1}
+function d3(a,b){const x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];return Math.sqrt(x*x+y*y+z*z)}
+function autoB(m,d,tol,s,c,filt){const at=m.atoms;for(let i=0;i<at.length;i++)for(let j=i+1;j<at.length;j++){if(filt&&!filt(at[i],at[j]))continue;if(Math.abs(d3(at[i].p,at[j].p)-d)<tol)m.bonds.push({a:i,b:j,s,c})}}
+function frame(m,x0,x1,step,c){// cube grid edges
+ const P=[];for(let x=x0;x<=x1+1e-6;x+=step)P.push(x);const L=(a,b)=>m.bonds.push({p:a,q:b,s:"frame",c:c||"#ffd27a"});
+ for(const u of P)for(const v of P){L([x0,u,v],[x1,u,v]);L([u,x0,v],[u,x1,v]);L([u,v,x0],[u,v,x1])}}
+function gNaCl(n){const m=mk();for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)for(let k=0;k<=n;k++){const na=(i+j+k)%2==0;A(m,i,j,k,na?.22:.36,na?"na":"cl",na?"Na⁺":"Cl⁻")}autoB(m,1,.01,"solid","#a9b8d0");return m}
+function gDiamond(c){const m=mk(),B=[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]],e=1e-6;
+ for(let x=-1;x<=c;x++)for(let y=-1;y<=c;y++)for(let z=-1;z<=c;z++)for(const b of B)for(const o of [0,.25]){const p=[x+b[0]+o,y+b[1]+o,z+b[2]+o];if(p.every(v=>v>-e&&v<c+e))A(m,p[0],p[1],p[2],.1,"cd","C")}
+ autoB(m,Math.sqrt(3)/4,.01,"solid","#d6e6f5");return prune(m,c>1?2:1)}
+function prune(m,min){const cnt=m.atoms.map(()=>0);m.bonds.forEach(b=>{cnt[b.a]++;cnt[b.b]++});const keep=[],map={};m.atoms.forEach((a,i)=>{if(cnt[i]>=min){map[i]=keep.length;keep.push(a)}});keep.forEach((a,i)=>a.g=i);m.bonds=m.bonds.filter(b=>map[b.a]!=null&&map[b.b]!=null).map(b=>({a:map[b.a],b:map[b.b],s:b.s,c:b.c}));m.atoms=keep;return m}
+function gGraphite(){const m=mk(),R=3.9,h=2.36,s3=Math.sqrt(3);
+ for(let L=0;L<3;L++){const sx=L==1?1:0;for(let i=-8;i<=8;i++)for(let j=-8;j<=8;j++){const bx=i*1.5,bz=j*s3+i*s3/2;for(const [ox,oz] of [[0,0],[1,0]]){const x=bx+ox+sx,z=bz+oz;if(Math.hypot(x-.5,z)<R)A(m,x,(L-1)*h,z,.17,"cg","C")}}}
+ autoB(m,1,.02,"solid","#c9d4e3",(a,b)=>a.p[1]==b.p[1]);autoB(m,h,.02,"dash","#7f8fa8",(a,b)=>Math.abs(a.p[0]-b.p[0])<.01&&Math.abs(a.p[2]-b.p[2])<.01);return m}
+function gIce(){const m=mk(),c=Math.sqrt(8/3),s3=Math.sqrt(3),O=[];
+ const basis=[[0,0,0],[1/3,1/3,.5],[0,0,3/8],[1/3,1/3,.875]];
+ for(let i=-5;i<=5;i++)for(let j=-5;j<=5;j++)for(let l=0;l<2;l++)for(const b of basis){const fi=i+b[0],fj=j+b[1];const x=fi+fj*.5,z=fj*s3/2,y=(l+b[2])*c;if(Math.hypot(x-.4,z-.2)<1.9&&y<2*c+.01)O.push([x,y,z])}
+ O.forEach(p=>A(m,p[0],p[1],p[2],.13,"o","O"));const bd=3/8*c,pairs=[];
+ for(let i=0;i<O.length;i++)for(let j=i+1;j<O.length;j++)if(Math.abs(d3(O[i],O[j])-bd)<.02)pairs.push([i,j]);
+ // remove isolated
+ const cnt=O.map(()=>0);pairs.forEach(([a,b])=>{cnt[a]++;cnt[b]++});
+ // ice rules (greedy): each O hosts at most 2 H
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ pairs.sort(()=>rnd()-.5);const host=O.map(()=>0);
+ for(const [a,b] of pairs){let h=host[a]<host[b]?a:host[b]<host[a]?b:(rnd()<.5?a:b);if(host[h]>=2)h=h==a?b:a;if(host[h]>=2)continue;host[h]++;const o=h==a?b:a,P=O[h],Q=O[o],f=.36;
+  const hi=A(m,P[0]+(Q[0]-P[0])*f,P[1]+(Q[1]-P[1])*f,P[2]+(Q[2]-P[2])*f,.075,"h","H",h);m.bonds.push({a:h,b:hi,s:"solid",c:"#eef3fa"});m.bonds.push({a:hi,b:o,s:"dash",c:"#6fd3ff"})}
+ const keep=new Set();m.atoms.forEach((a,i)=>{if(a.k=="h"||cnt[i]>0)keep.add(i)});return m}
+function gCO2(n){const m=mk(),D={"000":[1,1,1],"011":[1,-1,-1],"101":[-1,1,-1],"110":[-1,-1,1]},L=.206/Math.sqrt(3);
+ for(let i=0;i<=2*n;i++)for(let j=0;j<=2*n;j++)for(let k=0;k<=2*n;k++){if((i+j+k)%2)continue;const d=D[""+i%2+j%2+k%2],x=i/2,y=j/2,z=k/2,g=m.atoms.length;
+  const c=A(m,x,y,z,.075,"cc","C",g),o1=A(m,x+d[0]*L,y+d[1]*L,z+d[2]*L,.085,"o","O",g),o2=A(m,x-d[0]*L,y-d[1]*L,z-d[2]*L,.085,"o","O",g);
+  m.bonds.push({a:c,b:o1,s:"solid",c:"#e6ecf5"},{a:c,b:o2,s:"solid",c:"#e6ecf5"})}
+ frame(m,0,n,1,"#8fd3ff");return m}
+function gI2(){const m=mk(),a=7.18,b=4.71,c=9.81,r=1.36,t=32*Math.PI/180;
+ for(let i=0;i<=3;i++)for(let j=0;j<=4;j++)for(let k=0;k<=3;k++){if((i+j+k)%2)continue;const s=(j+k)%2?1:-1,dy=Math.sin(t)*s*r,dz=Math.cos(t)*r,x=i*a/2,y=j*b/2,z=k*c/2,g=m.atoms.length;
+  const p=A(m,x,y+dy,z+dz,.95,"i","I",g),q=A(m,x,y-dy,z-dz,.95,"i","I",g);m.bonds.push({a:p,b:q,s:"solid",c:"#d6b8ff"})}return m}
+function gFCC(n,k,r){const m=mk();for(let i=0;i<=2*n;i++)for(let j=0;j<=2*n;j++)for(let l=0;l<=2*n;l++)if((i+j+l)%2==0)A(m,i/2,j/2,l/2,r,k,"Cu");frame(m,0,n,1);m.gas=true;return m}
+function gBCC(n,k,r){const m=mk();for(let i=0;i<=n;i++)for(let j=0;j<=n;j++)for(let l=0;l<=n;l++)A(m,i,j,l,r,k,"Fe");for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let l=0;l<n;l++)A(m,i+.5,j+.5,l+.5,r,k,"Fe");frame(m,0,n,1);m.gas=true;return m}
+const GEN={nacl:()=>gNaCl(4),diamond:()=>gDiamond(2),graphite:gGraphite,ice:gIce,co2:()=>gCO2(2),iodine:gI2,cu:()=>gFCC(2,"cu",.2),fe:()=>gBCC(3,"fe",.2)};
+function normalize(m){const at=m.atoms;let c=[0,0,0];at.forEach(a=>{c[0]+=a.p[0];c[1]+=a.p[1];c[2]+=a.p[2]});c=c.map(v=>v/at.length);let R=0;at.forEach(a=>{R=Math.max(R,d3(a.p,c)+a.r)});const s=2/R;
+ const tr=p=>[(p[0]-c[0])*s,(p[1]-c[1])*s,(p[2]-c[2])*s];at.forEach(a=>{a.p=tr(a.p);a.r*=s;a.sc=1});m.bonds.forEach(b=>{if(b.p){b.p=tr(b.p);b.q=tr(b.q)}});
+ if(m.gas){let mn=[9,9,9],mx=[-9,-9,-9];at.forEach(a=>{for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],a.p[i]);mx[i]=Math.max(mx[i],a.p[i])}});m.box=[mn,mx];m.el=[];for(let i=0;i<110;i++)m.el.push({p:[0,1,2].map(k=>mn[k]+Math.random()*(mx[k]-mn[k])),v:[0,1,2].map(()=>(Math.random()-.5)*.03)})}
+ return m}
+/* ================= renderer ================= */
+const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const SPR={};
+function hex2(c){const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255]}
+function mixc(c,t,w){return"rgb("+c.map((v,i)=>Math.round(v+(t[i]-v)*w)).join(",")+")"}
+function sprite(col){if(SPR[col])return SPR[col];const S=96,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),rgb=hex2(col);
+ const gr=g.createRadialGradient(S*.36,S*.32,S*.02,S*.48,S*.48,S*.5);gr.addColorStop(0,"#ffffff");gr.addColorStop(.16,mixc(rgb,[255,255,255],.45));gr.addColorStop(.55,col);gr.addColorStop(1,mixc(rgb,[0,0,10],.72));
+ g.fillStyle=gr;g.beginPath();g.arc(S/2,S/2,S/2-1,0,7);g.fill();g.strokeStyle="rgba(255,255,255,.18)";g.lineWidth=2;g.beginPath();g.arc(S/2,S/2,S/2-2,.6,2.2);g.stroke();return SPR[col]=c}
+const GLOW=(()=>{const S=64,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),gr=g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);gr.addColorStop(0,"rgba(255,240,180,.9)");gr.addColorStop(.4,"rgba(255,190,80,.35)");gr.addColorStop(1,"rgba(255,160,40,0)");g.fillStyle=gr;g.fillRect(0,0,S,S);return c})();
+const EGL=(()=>{const S=32,c=document.createElement("canvas");c.width=c.height=S;const g=c.getContext("2d"),gr=g.createRadialGradient(S/2,S/2,0,S/2,S/2,S/2);gr.addColorStop(0,"rgba(230,255,255,1)");gr.addColorStop(.3,"rgba(125,249,255,.8)");gr.addColorStop(1,"rgba(60,140,255,0)");g.fillStyle=gr;g.fillRect(0,0,S,S);return c})();
+const V={model:null,yaw:.6,pitch:-.35,zoom:1,auto:true,labels:true,glow:0,W:0,H:0,dpr:1,proj:[],ghostSel:-1,spin:.006};
+function resize(){const r=cv.getBoundingClientRect();V.dpr=Math.min(window.devicePixelRatio||1,2);V.W=r.width;V.H=r.height;cv.width=Math.max(1,r.width*V.dpr|0);cv.height=Math.max(1,r.height*V.dpr|0)}
+new ResizeObserver(resize).observe(cv);
+function draw(t){const m=V.model;ctx.setTransform(V.dpr,0,0,V.dpr,0,0);ctx.clearRect(0,0,V.W,V.H);if(!m)return;
+ const cy=Math.cos(V.yaw),sy=Math.sin(V.yaw),cp=Math.cos(V.pitch),sp=Math.sin(V.pitch),D=6.5,F=Math.min(V.W,V.H*1.15)*.43*V.zoom*D/2.15,cx=V.W/2,cyy=V.H/2+V.H*.02;
+ const P=(p)=>{const x1=p[0]*cy+p[2]*sy,z1=-p[0]*sy+p[2]*cy,y2=p[1]*cp-z1*sp,z2=p[1]*sp+z1*cp,s=F/(D+z2);return[cx+x1*s,cyy-y2*s,z2,s]};
+ const at=m.atoms,pr=V.proj=new Array(at.length),items=[];
+ for(let i=0;i<at.length;i++){const q=P(at[i].p);pr[i]=q;items.push({z:q[2],i,t:0})}
+ for(const b of m.bonds){let z;if(b.p){const a=P(b.p),c=P(b.q);items.push({z:(a[2]+c[2])/2+.05,t:2,a,c,b})}else{const ha=at[b.a].hide||at[b.b].hide;if(ha&&b.s!="ghost")continue;items.push({z:(pr[b.a][2]+pr[b.b][2])/2+.02,t:1,b})}}
+ if(m.gas&&m.gasOn!==false&&m.el){for(const e of m.el){for(let k=0;k<3;k++){e.p[k]+=e.v[k];if(e.p[k]<m.box[0][k]||e.p[k]>m.box[1][k])e.v[k]*=-1;e.v[k]+=(Math.random()-.5)*.004;e.v[k]=Math.max(-.035,Math.min(.035,e.v[k]))}items.push({z:P(e.p)[2],t:3,q:P(e.p)})}}
+ items.sort((a,b)=>b.z-a.z);
+ const fog=z=>{const f=(z+2.2)/4.4;return 1-.62*Math.max(0,Math.min(1,f))};
+ const pulse=.5+.5*Math.sin(t*.006);
+ ctx.lineCap="round";ctx.textAlign="center";ctx.textBaseline="middle";
+ for(const it of items){
+  if(it.t===0){const a=at[it.i],q=pr[it.i];let r=a.r*q[3]*(a.sc==null?1:a.sc);if(r<.5&&!a.hide)continue;const al=fog(q[2]);
+   if(a.hide){const rr=a.r*q[3];ctx.globalAlpha=.9;ctx.setLineDash([4,4]);const sel=a.g===V.ghostSel;ctx.strokeStyle=sel?`rgba(255,210,122,${.6+.4*pulse})`:"rgba(200,220,255,.55)";ctx.lineWidth=sel?3:1.5;ctx.fillStyle=sel?`rgba(255,210,122,${.12+.15*pulse})`:"rgba(200,220,255,.08)";ctx.beginPath();ctx.arc(q[0],q[1],rr*(sel?1+.08*pulse:1),0,7);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+    if(sel){ctx.globalAlpha=.6*pulse;ctx.drawImage(GLOW,q[0]-rr*2.2,q[1]-rr*2.2,rr*4.4,rr*4.4)}
+    if(sel&&rr>7){ctx.globalAlpha=1;ctx.fillStyle="#ffd27a";ctx.font=`900 ${Math.max(11,rr*.9)|0}px sans-serif`;ctx.fillText("?",q[0],q[1])}continue}
+   if(V.glow>0){ctx.globalAlpha=Math.min(1,V.glow)*al;ctx.drawImage(GLOW,q[0]-r*2.4,q[1]-r*2.4,r*4.8,r*4.8)}
+   ctx.globalAlpha=al;ctx.drawImage(sprite(COL[a.k]),q[0]-r,q[1]-r,r*2,r*2);
+   if(V.labels&&r>8.5&&a.l){ctx.globalAlpha=al;const fs=Math.min(22,Math.max(9,r*.62))|0;ctx.font=`800 ${fs}px "Segoe UI",sans-serif`;ctx.lineWidth=3;ctx.strokeStyle="rgba(0,0,20,.7)";ctx.strokeText(a.l,q[0],q[1]+1);ctx.fillStyle="#fff";ctx.fillText(a.l,q[0],q[1]+1)}
+  }else if(it.t===1){const b=it.b,p=pr[b.a],q=pr[b.b],s=(p[3]+q[3])/2;ctx.globalAlpha=fog(it.z)*(b.s=="dash"?.85:.75);ctx.strokeStyle=b.c;ctx.lineWidth=Math.max(1,s*(b.s=="dash"?.022:.04));if(b.s=="dash")ctx.setLineDash([s*.06,s*.06]);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.stroke();if(b.s=="dash")ctx.setLineDash([])}
+  else if(it.t===2){ctx.globalAlpha=fog(it.z)*.35;ctx.strokeStyle=it.b.c;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(it.a[0],it.a[1]);ctx.lineTo(it.c[0],it.c[1]);ctx.stroke()}
+  else{const q=it.q,r=Math.max(3.5,q[3]*.1);ctx.globalAlpha=fog(it.z)*(.6+.4*Math.random());ctx.drawImage(EGL,q[0]-r,q[1]-r,r*2,r*2)}
+ }
+ ctx.globalAlpha=1}
+let last=0;
+function loop(t){const dt=Math.min(50,t-(last||t));last=t;
+ if(V.auto&&!drag.on)V.yaw+=V.spin*dt/16.7;V.glow=Math.max(0,V.glow-dt/2500);
+ if(V.model)for(const a of V.model.atoms)if(a.sc<1)a.sc=Math.min(1,a.sc+dt/350);
+ draw(t);if(quiz.on&&quiz.tick)quiz.tick(t);requestAnimationFrame(loop)}
+/* ---------- input ---------- */
+const drag={on:false,pts:new Map(),moved:0,pd:0};
+cv.addEventListener("pointerdown",e=>{cv.setPointerCapture(e.pointerId);drag.pts.set(e.pointerId,[e.clientX,e.clientY]);drag.on=true;drag.moved=0;cv.classList.add("drag");if(drag.pts.size==2){const [a,b]=[...drag.pts.values()];drag.pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+cv.addEventListener("pointermove",e=>{if(!drag.pts.has(e.pointerId))return;const o=drag.pts.get(e.pointerId),dx=e.clientX-o[0],dy=e.clientY-o[1];drag.pts.set(e.pointerId,[e.clientX,e.clientY]);
+ if(drag.pts.size==2){const [a,b]=[...drag.pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(drag.pd)zoomBy(d/drag.pd);drag.pd=d;drag.moved+=10;return}
+ drag.moved+=Math.abs(dx)+Math.abs(dy);V.yaw+=dx*.009;V.pitch=Math.max(-1.45,Math.min(1.45,V.pitch+dy*.009))});
+function up(e){if(!drag.pts.has(e.pointerId))return;drag.pts.delete(e.pointerId);if(drag.pts.size==0){drag.on=false;cv.classList.remove("drag");if(drag.moved<6&&e.type=="pointerup")canvasClick(e)}drag.pd=0}
+cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
+cv.addEventListener("wheel",e=>{e.preventDefault();zoomBy(Math.exp(-e.deltaY*.0012))},{passive:false});
+function zoomBy(f){V.zoom=Math.max(.5,Math.min(3,V.zoom*f))}
+function canvasClick(e){if(mode!="build"||!bld.lv)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bz=1e9;
+ V.model.atoms.forEach((a,i)=>{if(!a.hide)return;const q=V.proj[i];if(!q)return;const rr=Math.max(14,a.r*q[3]);if(Math.hypot(q[0]-x,q[1]-y)<rr&&q[2]<bz){bz=q[2];best=i}});
+ if(best>=0){V.ghostSel=V.model.atoms[best].g;SFX.click();say("Бұл бос түйін таңдалды. Енді палитрадан дұрыс бөлшекті таңда!")}}
+/* ================= UI helpers ================= */
+const $=id=>document.getElementById(id),panel=$("panel");
+let mode="lab";
+function say(html){const b=$("bubble");b.innerHTML=html;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
+function gems(n){S.gems+=n;save();$("gems").textContent=S.gems}
+function banner(txt){const b=$("banner");b.textContent=txt;b.classList.add("show");clearTimeout(banner.t);banner.t=setTimeout(()=>b.classList.remove("show"),1400)}
+function setModel(id,builderModel){V.model=builderModel||normalize(GEN[id]());V.glow=0}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function setBtns(){$("bRot").classList.toggle("on",V.auto);$("bLab").classList.toggle("on",V.labels)}
+$("bRot").onclick=()=>{V.auto=!V.auto;setBtns();SFX.click()};
+$("bLab").onclick=()=>{if(mode=="quiz"){say("Тапқыр көз сынағында белгілерді көрсетуге болмайды — көзіңе сен!");return}V.labels=!V.labels;setBtns();SFX.click()};
+$("bReset").onclick=()=>{V.yaw=.6;V.pitch=-.35;V.zoom=1;SFX.click()};
+$("mute").onclick=()=>{S.muted=!S.muted;save();$("muteT").textContent=S.muted?"Өшірулі":"Қосулы";if(!S.muted)SFX.click()};
+$("muteT").textContent=S.muted?"Өшірулі":"Қосулы";$("gems").textContent=S.gems;
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{SFX.click();go(b.dataset.m)});
+function go(m){mode=m;document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.m==m));quiz.on=false;$("stRight").innerHTML="";V.ghostSel=-1;bld.lv=null;
+ if(m=="lab")lab();else if(m=="quiz")quizStart();else buildMenu()}
+/* ================= LAB ================= */
+let labSel="nacl";
+function lab(){V.labels=true;setBtns();const grp=["ion","atom","mol","met"].map(t=>`<div style="margin-bottom:6px"><span class="badge ${TYPES[t].c}">${TYPES[t].n} тор</span></div><div class="grid2" style="margin-bottom:10px">${ORDER.filter(k=>INFO[k].t==t).map(k=>`<button class="mbtn${k==labSel?" on":""}" data-k="${k}"><i class="dot" style="background:${COL[INFO[k].legend[0][0]]}"></i>${INFO[k].name} <span class="muted">${INFO[k].f}</span></button>`).join("")}</div>`).join("");
+ panel.innerHTML=`<div class="card"><h3>Модельді таңда</h3>${grp}</div><div class="card info" id="info"></div>`;
+ panel.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{labSel=b.dataset.k;SFX.click();lab()});labShow(labSel)}
+function labShow(k){const I=INFO[k];setModel(k);V.auto=true;setBtns();
+ $("stTitle").innerHTML=`${I.name} ${I.f}<span>${TYPES[I.t].n} кристалдық тор</span>`;
+ $("info").innerHTML=`<h3>${I.name} (${I.f}) <span class="badge ${TYPES[I.t].c}">${TYPES[I.t].n}</span></h3>
+ <div class="legend">${I.legend.map(([c,n])=>`<span><i class="dot" style="background:${COL[c]}"></i>${n}</span>`).join("")}</div>
+ <dl><dt>Тор түйіндерінде</dt><dd>${I.nodes}</dd><dt>Байланыс түрі</dt><dd>${I.bond}</dd><dt>Қасиеттері</dt><dd><ul>${I.props.map(p=>`<li>${p}</li>`).join("")}</ul></dd><dt>Мысалдар</dt><dd>${I.ex}</dd></dl>`;
+ say(`<b>Шебер Тас:</b> ${I.hint}`)}
+/* ================= QUIZ ================= */
+const quiz={on:false};
+function quizStart(){V.labels=false;setBtns();quiz.on=false;
+ panel.innerHTML=`<div class="card"><h3>Тапқыр көз</h3><p style="margin:0 0 10px;line-height:1.45">Айналып тұрған кристалға қара! Алдымен <b>тор түрін</b>, содан кейін <b>затты</b> тап. 10 раунд, әр раундқа 25 секунд. Қатарынан дұрыс жауаптар — қосымша асыл тас!</p>
+ <p class="muted" style="margin:0 0 12px">Үздік нәтиже: <b>${S.best}</b> / 20</p><button class="go" id="qgo">Бастау ▶</button></div>`;
+ $("qgo").onclick=()=>{SFX.click();quizBegin()};
+ setModel(ORDER[Math.random()*8|0]);$("stTitle").innerHTML="? ? ?<span>Қандай кристалдық тор?</span>";
+ say("<b>Шебер Тас:</b> Түйіндерде не тұрғанына қара: иондар ма, атомдар ма, молекулалар ма, әлде электрондық газ бар ма?")}
+function quizBegin(){Object.assign(quiz,{on:true,round:0,score:0,streak:0,earned:0,list:shuffle(ORDER.slice()).concat(shuffle(ORDER.slice()).slice(0,2))});quizRound()}
+function quizRound(){const k=quiz.list[quiz.round],I=INFO[k];quiz.k=k;quiz.step="type";quiz.t0=performance.now();quiz.lim=25000;quiz.lock=false;quiz.lastSec=99;
+ setModel(k);V.yaw=Math.random()*6;V.pitch=-.3-Math.random()*.4;V.zoom=1;V.auto=true;setBtns();
+ $("stTitle").innerHTML=`Раунд ${quiz.round+1} / 10<span>Бұл қандай тор?</span>`;$("stRight").innerHTML=`<div class="timer"><i id="tbar"></i></div>`;
+ quiz.tick=t=>{if(quiz.lock)return;const left=quiz.lim-(performance.now()-quiz.t0),bar=$("tbar");if(bar)bar.style.transform=`scaleX(${Math.max(0,left/quiz.lim)})`;const s=Math.ceil(left/1000);if(s<=5&&s!=quiz.lastSec&&s>0){quiz.lastSec=s;SFX.tick()}if(left<=0)quizTimeout()};
+ renderQ()}
+function renderQ(){const I=INFO[quiz.k];let opts,q;
+ if(quiz.step=="type"){q="Бұл қандай кристалдық тор?";opts=["ion","atom","mol","met"].map(t=>({v:t,n:TYPES[t].n}))}
+ else{q="Жарайсың! Ал бұл қай зат?";const others=shuffle(ORDER.filter(x=>x!=quiz.k));const same=others.filter(x=>INFO[x].t==I.t);const pick=[quiz.k,...same.slice(0,1),...others.filter(x=>!same.slice(0,1).includes(x)).slice(0,3-Math.min(1,same.length))];quiz.opts=shuffle(pick);opts=quiz.opts.map(x=>({v:x,n:`${INFO[x].name} ${INFO[x].f}`}))}
+ panel.innerHTML=`<div class="card"><div class="stats"><span class="pill">Раунд ${quiz.round+1}/10</span><span class="pill"><i class="gem"></i>+${quiz.earned}</span><span class="pill">Серия: ${quiz.streak}</span><span class="pill">Ұпай: ${quiz.score}</span></div>
+ <h3>${q}</h3><div class="big">${opts.map(o=>`<button class="ans" data-v="${o.v}">${o.n}</button>`).join("")}</div></div>`;
+ panel.querySelectorAll(".ans").forEach(b=>b.onclick=()=>quizAnswer(b))}
+function quizAnswer(b){if(quiz.lock)return;const I=INFO[quiz.k],v=b.dataset.v,right=quiz.step=="type"?I.t:quiz.k;quiz.lock=true;
+ panel.querySelectorAll(".ans").forEach(x=>{x.disabled=true;if(x.dataset.v==right)x.classList.add("ok")});
+ if(v==right){b.classList.add("ok");quiz.score++;quiz.earned++;gems(1);SFX.ok();
+  if(quiz.step=="type"){say(`<b>Дұрыс!</b> Бұл — ${TYPES[I.t].n.toLowerCase()} тор. ${I.nodes.split(".")[0]}.`);setTimeout(()=>{if(!quiz.on||mode!="quiz")return;quiz.step="sub";quiz.lock=false;quiz.t0=performance.now();quiz.lim=15000;quiz.lastSec=99;$("stTitle").innerHTML=`Раунд ${quiz.round+1} / 10<span>Қай зат?</span>`;renderQ()},1100)}
+  else{quiz.streak++;let bonus="";if(quiz.streak>=3){gems(1);quiz.earned++;bonus=" Серия үшін +1 асыл тас!"}banner("Тамаша!");say(`<b>Керемет!</b> Бұл — ${I.name} (${I.f}).${bonus}`);setTimeout(quizNext,1300)}}
+ else{b.classList.add("bad");SFX.bad();quiz.streak=0;
+  say(quiz.step=="type"?`<b>Қате.</b> Бұл — <b>${TYPES[I.t].n.toLowerCase()}</b> тор. ${I.nodes.split(".")[0]}.`:`<b>Қате.</b> Бұл — <b>${I.name} (${I.f})</b>. ${I.hint}`);setTimeout(quizNext,2200)}}
+function quizTimeout(){quiz.lock=true;quiz.streak=0;SFX.bad();const I=INFO[quiz.k];panel.querySelectorAll(".ans").forEach(x=>x.disabled=true);say(`<b>Уақыт бітті!</b> Бұл — ${I.name} (${I.f}), ${TYPES[I.t].n.toLowerCase()} тор.`);setTimeout(quizNext,2000)}
+function quizNext(){if(!quiz.on||mode!="quiz")return;quiz.round++;if(quiz.round<10)return quizRound();quiz.on=false;$("stRight").innerHTML="";const newBest=quiz.score>S.best;if(newBest){S.best=quiz.score;save()}SFX.win();V.glow=2.5;
+ $("stTitle").innerHTML=`Сынақ аяқталды!<span>${quiz.score} / 20 ұпай</span>`;
+ panel.innerHTML=`<div class="card"><h3>Нәтиже</h3><p style="font-size:1.3em;margin:0 0 6px"><b>${quiz.score}</b> / 20 ұпай</p><p style="margin:0 0 6px">Табылған асыл тастар: <i class="gem"></i> <b>${quiz.earned}</b></p><p class="muted" style="margin:0 0 12px">${newBest?"Жаңа рекорд!":"Үздік нәтиже: "+S.best}</p><button class="go" id="qgo">Қайта ойнау ⟳</button></div>`;
+ $("qgo").onclick=()=>{SFX.click();quizBegin()};
+ say(quiz.score>=17?"<b>Ғажап!</b> Сенің көзің — нағыз шебердің көзі!":quiz.score>=11?"<b>Жақсы!</b> Тағы біраз жаттықсаң, шебер боласың.":"<b>Берілме!</b> Зертханаға барып, модельдерді тағы бір қарап шық.")}
+/* ================= BUILDER ================= */
+const PAL=[["na","Na⁺ катионы","na"],["cl","Cl⁻ анионы","cl"],["c","C атомы","cd"],["h2o","H₂O молекуласы","o"],["co2","CO₂ молекуласы","cc"],["cu","Cu атомы / ионы","cu"],["fe","Fe атомы / ионы","fe"],["egas","Электрондық газ","gas"]];
+const LV=[
+ {id:"nacl",name:"Ас тұзы NaCl",make:()=>gNaCl(2),pick:m=>{const na=[],cl=[];m.atoms.forEach(a=>(a.k=="na"?na:cl).push(a.g));return shuffle(na).slice(0,3).concat(shuffle(cl).slice(0,3))},key:a=>a.k,
+  hint:"Иондық торда Na⁺ пен Cl⁻ кезектесіп тұрады. Бос түйіннің көршілеріне қара — қарама-қарсы зарядты ион керек!",col:"#2ec4b6"},
+ {id:"diamond",name:"Алмаз C",make:()=>gDiamond(1),pick:m=>shuffle(m.atoms.map(a=>a.g)).slice(0,4),key:()=>"c",hint:"Алмаздың атомдық торында тек көміртек атомдары бар, әрқайсысы 4 көршімен байланысқан.",col:"#a8e6ff"},
+ {id:"cu",name:"Мыс Cu",make:()=>gFCC(1,"cu",.22),pick:m=>shuffle(m.atoms.map(a=>a.g)).slice(0,4),key:()=>"cu",hint:"Металдық тор: түйіндерде металл атомдары мен иондары. Соңында оларды не біріктіретінін ұмытпа!",col:"#e0894a",gas:true},
+ {id:"co2",name:"Құрғақ мұз CO₂",make:()=>gCO2(1),pick:m=>shuffle([...new Set(m.atoms.map(a=>a.g))]).slice(0,3),key:()=>"co2",hint:"Молекулалық тор түйіндерінде бүтін молекулалар тұрады — атомдар емес!",col:"#dfe7ff"},
+ {id:"ice",name:"Мұз H₂O",make:gIce,pick:m=>shuffle([...new Set(m.atoms.filter(a=>a.k=="o").map(a=>a.g))]).slice(0,3),key:()=>"h2o",hint:"Мұздың әр түйінінде бір су молекуласы тұр, олар сутектік байланыспен ұстасады.",col:"#9fe3ff"},
+ {id:"fe",name:"Темір Fe",make:()=>gBCC(2,"fe",.22),pick:m=>shuffle(m.atoms.map(a=>a.g)).slice(0,4),key:()=>"fe",hint:"Көлемінен центрленген куб: төбелерде және кубтың ортасында Fe атомдары. Электрондық газды да қос!",col:"#c9d2dc",gas:true}
+];
+const bld={lv:null};
+function shelfHTML(){return`<div class="shelf">${LV.map(l=>{const has=S.coll.includes(l.id);return`<div class="cr${has?"":" empty"}" title="${l.name}"><i style="background:linear-gradient(160deg,#fff,${l.col} 45%,#334);color:${l.col}"></i>${has?l.name.split(" ")[0]:"?"}</div>`}).join("")}</div>`}
+function buildMenu(){V.labels=true;setBtns();$("stTitle").innerHTML="Құрастыр<span>Деңгейді таңда</span>";setModel("cu");V.model.gasOn=true;
+ panel.innerHTML=`<div class="card"><h3>Ұстахана деңгейлері</h3><div class="lv">${LV.map((l,i)=>`<button class="mbtn${S.coll.includes(l.id)?" done":""}" data-i="${i}">${l.name}</button>`).join("")}</div></div>
+ <div class="card"><h3>Кристалл коллекциясы (${S.coll.length}/${LV.length})</h3>${shelfHTML()}</div>`;
+ panel.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{SFX.click();buildStart(+b.dataset.i)});
+ say("<b>Шебер Тас:</b> Ұстаханаға қош келдің! Кристалл торында бос түйіндер бар. Әр бос түйінге дұрыс бөлшекті орналастыр!")}
+function buildStart(i){const L=LV[i],m=normalize(L.make());const groups=L.pick(m);const G=groups.map(g=>({g,key:null,done:false}));
+ m.atoms.forEach(a=>{const x=G.find(o=>o.g===a.g);if(x){a.hide=true;if(!x.key)x.key=L.key(a)}});
+ if(L.id=="ice")m.atoms.forEach(a=>{if(a.hide&&a.k=="h")a.hideH=true});
+ if(L.gas)m.gasOn=false;
+ bld.lv=L;bld.i=i;bld.G=G;bld.err=0;bld.gasStep=false;V.model=m;V.auto=true;V.zoom=1;V.glow=0;V.labels=true;setBtns();nextGhost();
+ $("stTitle").innerHTML=`${L.name}<span>Бос түйіндерді толтыр</span>`;buildPanel();say(`<b>Шебер Тас:</b> ${L.hint}`)}
+function nextGhost(){const g=bld.G.find(o=>!o.done);V.ghostSel=g?g.g:-1}
+function buildPanel(){const done=bld.G.filter(o=>o.done).length,tot=bld.G.length+(bld.lv.gas?1:0),d=done+(bld.lv.gas&&V.model.gasOn?1:0);
+ panel.innerHTML=`<div class="card"><h3>${bld.lv.name}</h3><div class="muted">Толтырылды: ${d} / ${tot} · Қателер: ${bld.err}</div><div class="prog"><i style="width:${d/tot*100}%"></i></div>
+ <h3>Бөлшектер палитрасы</h3><div class="pal">${PAL.map(p=>`<button class="mbtn" data-p="${p[0]}"><i class="dot" style="background:${COL[p[2]]}${p[0]=="egas"?";box-shadow:0 0 8px #7df9ff":""}"></i>${p[1]}</button>`).join("")}</div>
+ <p class="muted" style="margin:10px 0 0">Жыпылықтаған «?» түйінге бөлшек таңда. Басқа бос түйінді таңдау үшін оны басуға болады.</p></div>
+ <div class="card"><button class="mbtn" id="bBack" style="width:100%;justify-content:center">← Деңгейлер тізімі</button></div>`;
+ panel.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>buildPick(b));$("bBack").onclick=()=>{SFX.click();go("build")}}
+function buildPick(btn){const p=btn.dataset.p,L=bld.lv;if(!L)return;
+ const cur=bld.G.find(o=>o.g===V.ghostSel&&!o.done);
+ if(!cur){ // all nodes done -> gas step
+  if(L.gas&&!V.model.gasOn){if(p=="egas"){V.model.gasOn=true;SFX.place();buildPanel();return buildWin()}return wrong(btn,"Түйіндер толды. Енді металл иондарын бір-бірімен не байланыстырады? Ойлан!")}return}
+ if(p=="egas"){return wrong(btn,L.gas?"Электрондық газ кейін керек болады. Алдымен түйіндерді металл атомдарымен толтыр!":"Бұл тор металдық емес — мұнда еркін электрондар жоқ.")}
+ if(p!==cur.key){const why={na:"Na⁺ — иондық торға тән.",cl:"Cl⁻ — иондық торға тән.",c:"C атомдары атомдық тор түзеді.",h2o:"Су молекулалары — мұздың молекулалық торында.",co2:"CO₂ молекулалары — құрғақ мұздың торында.",cu:"Мыс атомдары — металдық торда.",fe:"Темір атомдары — металдық торда."}[p]||"";
+  let extra="";if(L.id=="nacl")extra=cur.key=="na"?" Бұл түйіннің көршілері — Cl⁻, демек мұнда катион керек.":" Бұл түйіннің көршілері — Na⁺, демек мұнда анион керек.";return wrong(btn,`Бұл жерге сәйкес келмейді. ${why}${extra}`)}
+ cur.done=true;V.model.atoms.forEach(a=>{if(a.g===cur.g){a.hide=false;a.sc=0}});SFX.place();nextGhost();buildPanel();
+ const left=bld.G.filter(o=>!o.done).length;
+ if(left)say(`<b>Дұрыс!</b> Тағы ${left} түйін қалды.`);
+ else if(L.gas){say("<b>Түйіндер дайын!</b> Бірақ металл иондарын бір-бірімен не ұстап тұрады? Палитрадан таңда!");V.ghostSel=-1}
+ else buildWin()}
+function wrong(btn,msg){bld.err++;SFX.bad();btn.classList.remove("shake");void btn.offsetWidth;btn.classList.add("shake");say(`<b>Байқа!</b> ${msg}`);const e=panel.querySelector(".muted");if(e)e.textContent=e.textContent.replace(/Қателер: \d+/,"Қателер: "+bld.err)}
+function buildWin(){const L=bld.lv;SFX.forge();const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");V.glow=4;banner("Кристалл дайын!");
+ const first=!S.coll.includes(L.id);if(first){S.coll.push(L.id)}const reward=bld.err==0?5:3;gems(reward);save();bld.lv=null;
+ $("stTitle").innerHTML=`${L.name}<span>Кристалл соғылды!</span>`;
+ panel.innerHTML=`<div class="card"><h3>Кристалл соғылды!</h3><p style="margin:0 0 8px">${L.name} кристалы ${first?"коллекцияға қосылды":"қайта соғылды"}. Сыйлық: <i class="gem"></i> <b>+${reward}</b>${bld.err==0?" (қатесіз!)":""}</p>
+ <h3>Кристалл коллекциясы (${S.coll.length}/${LV.length})</h3>${shelfHTML()}<div style="display:flex;gap:8px;margin-top:12px">
+ ${bld.i<LV.length-1?`<button class="go" id="bNext">Келесі деңгей ▶</button>`:""}<button class="mbtn" id="bMenu" style="flex:0 0 auto">Деңгейлер</button></div></div>`;
+ const n=$("bNext");if(n)n.onclick=()=>{SFX.click();buildStart(bld.i+1)};$("bMenu").onclick=()=>{SFX.click();go("build")};
+ say(S.coll.length==LV.length?"<b>Ғажап!</b> Сен барлық кристалды соқтың — енді сен нағыз Кристалл Шеберісің!":`<b>Шебер Тас:</b> Тамаша жұмыс! ${INFO[L.id].props[0]}.`)}
+/* ================= start ================= */
+resize();go("lab");say("<b>Сәлем, шәкірт!</b> Мен — Шебер Тас. Кристалдардың құпиясын бірге ашайық! Модельді тартып айналдыр.");
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

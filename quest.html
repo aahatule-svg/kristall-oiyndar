@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Кристалл патшалығы</title>
+<style>
+:root{--bg:#141633;--panel:#1F2147;--ink:#F3F5FC;--mut:#B9BCE0;--v:#7B5CD6;--vl:#A58CF0;--t:#22AFA0;--tl:#5FD3C6;--o:#FF7F5C;--s:#FFC233;--r:#FF5C7A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:"Segoe UI",Nunito,Arial,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#3a2d7a 0%,var(--bg) 60%);color:var(--ink);overflow-x:hidden;min-height:100vh}
+body.big{font-size:125%}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 20px;background:rgba(20,22,51,.85);backdrop-filter:blur(6px);border-bottom:1px solid #34387a}
+header h1{font-size:1.35em;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+header h1 .gem{width:26px;height:30px}
+.sp{flex:1}
+.pill{background:#2a2d63;border:1px solid #444a9a;border-radius:999px;padding:6px 14px;font-weight:700;display:flex;gap:8px;align-items:center}
+button{font:inherit;cursor:pointer;border:none}
+.tb{background:#2a2d63;color:var(--ink);border:1px solid #444a9a;border-radius:12px;padding:7px 14px;font-weight:600}
+.tb:hover{background:#363a7c}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+.screen{display:none;animation:fade .45s ease}
+.screen.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:linear-gradient(180deg,#252859,#1d1f48);border:1px solid #3d4290;border-radius:24px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.title{font-size:2.6em;font-weight:900;text-align:center;background:linear-gradient(90deg,var(--vl),var(--tl),var(--s));-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
+.lead{text-align:center;color:var(--mut);font-size:1.15em;margin:12px auto 0;max-width:760px;line-height:1.5}
+.btn{background:linear-gradient(180deg,#FFD15C,#FF9F3A);color:#2b1a00;font-weight:800;font-size:1.15em;padding:14px 30px;border-radius:16px;box-shadow:0 6px 0 #c76b12;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c76b12}
+.btn:disabled{filter:grayscale(1);opacity:.5;cursor:default}
+.center{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:22px}
+.heroes{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+.hero{background:#2a2d63;border:3px solid transparent;border-radius:20px;padding:16px 10px;text-align:center;transition:.2s;color:var(--ink)}
+.hero:hover{transform:translateY(-4px)}
+.hero.sel{border-color:var(--s);box-shadow:0 0 0 4px rgba(255,194,51,.25)}
+.hero svg{width:110px;height:110px}
+.hero b{display:block;font-size:1.1em;margin-top:6px}
+.hero span{color:var(--mut);font-size:.9em}
+.namebox{display:flex;justify-content:center;gap:10px;margin-top:20px;align-items:center;flex-wrap:wrap}
+.namebox input{font:inherit;padding:12px 16px;border-radius:12px;border:2px solid #444a9a;background:#15173a;color:var(--ink);width:280px}
+/* map */
+.map{position:relative;height:560px;border-radius:28px;overflow:hidden;background:linear-gradient(180deg,#2b2f72 0%,#1c4a5a 100%);border:1px solid #3d4290}
+.map svg.path{position:absolute;inset:0;width:100%;height:100%}
+.land{position:absolute;width:200px;text-align:center;transform:translate(-50%,-50%);background:none;color:var(--ink)}
+.land .isl{width:170px;height:130px;margin:0 auto;filter:drop-shadow(0 10px 14px rgba(0,0,0,.4));transition:transform .2s}
+.land:hover .isl{transform:scale(1.06)}
+.land b{display:block;font-size:1.05em;margin-top:2px;text-shadow:0 2px 4px #000}
+.land .st{font-size:.95em;color:var(--s)}
+.land.locked{opacity:.45;cursor:not-allowed}
+.land.done .isl{filter:drop-shadow(0 0 18px var(--s))}
+.drag{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:190px;text-align:center;background:none;color:var(--ink)}
+.drag svg{width:180px;height:150px}
+.drag.locked{opacity:.4;cursor:not-allowed;filter:grayscale(.7)}
+.shards{display:flex;gap:8px;justify-content:center;margin-top:14px}
+.shard{width:34px;height:40px;opacity:.25;transition:.4s}
+.shard.got{opacity:1;filter:drop-shadow(0 0 8px currentColor)}
+/* question */
+.qwrap{display:grid;grid-template-columns:300px 1fr;gap:22px;align-items:start}
+.scene{border-radius:22px;padding:18px;text-align:center;min-height:300px;position:relative;overflow:hidden}
+.scene svg{width:220px;height:200px}
+.scene h3{font-size:1.25em;margin-top:6px}
+.prog{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.prog i{width:14px;height:14px;border-radius:50%;background:rgba(255,255,255,.25)}
+.prog i.ok{background:var(--s)}
+.prog i.cur{background:#fff}
+.q{font-size:1.5em;font-weight:800;line-height:1.35}
+.sub{color:var(--mut);margin-top:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:20px}
+.opt{background:#2a2d63;border:2px solid #444a9a;color:var(--ink);border-radius:16px;padding:16px 18px;font-size:1.15em;font-weight:700;text-align:left;transition:.15s;display:flex;gap:12px;align-items:center}
+.opt:hover:not(:disabled){border-color:var(--vl);transform:translateY(-2px)}
+.opt .k{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:10px;background:#15173a;font-size:.9em}
+.opt.right{background:#1c5a52;border-color:var(--tl)}
+.opt.wrong{background:#5a1f33;border-color:var(--r);animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:18px;border-radius:16px;padding:14px 18px;font-size:1.08em;line-height:1.45;display:none}
+.fb.ok{display:block;background:rgba(34,175,160,.18);border:1px solid var(--t)}
+.fb.no{display:block;background:rgba(255,92,122,.15);border:1px solid var(--r)}
+/* boss */
+.boss{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:center}
+.fighter{text-align:center}
+.fighter svg{width:230px;height:200px}
+.bar{height:22px;border-radius:999px;background:#15173a;border:2px solid #444a9a;overflow:hidden;margin:8px auto 0;max-width:320px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--r));transition:width .5s}
+.bar.me i{background:linear-gradient(90deg,var(--t),var(--tl))}
+.hit{animation:hit .5s}
+@keyframes hit{30%{transform:translateX(14px) rotate(4deg);filter:brightness(2)}}
+.beam{position:fixed;pointer-events:none;z-index:20;width:24px;height:24px;border-radius:50%;background:radial-gradient(#fff,var(--tl));box-shadow:0 0 20px var(--tl)}
+/* cert */
+.cert{background:#FFF8E6;color:#2b2140;border-radius:24px;padding:36px;text-align:center;border:10px double #C9A227;max-width:820px;margin:0 auto}
+.cert h2{font-size:2.4em;color:#4B2FA8;font-weight:900}
+.cert .nm{font-size:2.2em;font-weight:900;margin:14px 0;border-bottom:3px solid #C9A227;display:inline-block;padding:0 26px}
+.cert p{font-size:1.15em;line-height:1.5}
+.stars{font-size:2.2em;color:#E0A100;letter-spacing:6px}
+.conf{position:fixed;top:-20px;width:10px;height:14px;z-index:30;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#2a2d63;border:1px solid var(--s);padding:12px 22px;border-radius:14px;z-index:40;font-weight:700;display:none}
+@media(max-width:820px){.heroes{grid-template-columns:repeat(2,1fr)}.qwrap,.boss{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.title{font-size:1.9em}.map{height:640px}.land{width:150px}.land .isl{width:130px;height:100px}.scene{min-height:0}.scene svg{width:150px;height:130px}}
+@media print{header,#stars,.center,.toast{display:none!important}body{background:#fff}.screen{display:none!important}#s-cert{display:block!important}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<header>
+  <h1><svg class="gem" viewBox="0 0 26 30"><polygon points="13,1 25,10 13,29 1,10" fill="#5FD3C6" stroke="#fff" stroke-width="1.5"/><polyline points="1,10 25,10" stroke="#fff" stroke-width="1.2" fill="none"/></svg>Кристалл патшалығы</h1>
+  <span class="sp"></span>
+  <span class="pill" title="Кристалл сынықтары">💎 <b id="hShards">0</b>/16</span>
+  <span class="pill" title="Ұпай">⭐ <b id="hScore">0</b></span>
+  <button class="tb" id="bBig" title="Проектор режимі">🖥 Үлкен</button>
+  <button class="tb" id="bSnd" title="Дыбыс">🔊</button>
+  <button class="tb" id="bMap" title="Картаға оралу">🗺 Карта</button>
+</header>
+<main>
+  <!-- start -->
+  <section class="screen on" id="s-start">
+    <div class="card">
+      <div class="title">Кристалл патшалығы</div>
+      <p class="lead">Хаос Айдаһары Ұлы Кристалды сындырып, оның сынықтарын төрт елге шашып жіберді! Кристалдық торлардың сырын білетін батыр ғана сынықтарды жинап, патшалықты құтқара алады.</p>
+      <p class="lead" style="color:#FFC233;font-weight:700">1. Кейіпкеріңді таңда</p>
+      <div class="heroes" id="heroes"></div>
+      <div class="namebox"><label for="nm">2. Атың:</label><input id="nm" maxlength="28" placeholder="Мысалы: Айгерім немесе 1-топ"></div>
+      <div class="center"><button class="btn" id="bStart" disabled>Саяхатты бастау ▶</button></div>
+    </div>
+  </section>
+  <!-- map -->
+  <section class="screen" id="s-map">
+    <div class="map" id="map">
+      <svg class="path" viewBox="0 0 1000 560" preserveAspectRatio="none"><path d="M180 150 Q500 40 820 150 M820 150 Q900 300 820 420 M820 420 Q500 520 180 420 M180 420 Q100 300 180 150" stroke="#FFC233" stroke-width="4" stroke-dasharray="10 12" fill="none" opacity=".55"/></svg>
+    </div>
+    <div class="shards" id="shards"></div>
+    <p class="lead" id="mapMsg">Кез келген елді таңда. Әр елде 4 сынақ бар — дұрыс жауап сынықты қайтарады!</p>
+  </section>
+  <!-- question -->
+  <section class="screen" id="s-q">
+    <div class="qwrap">
+      <div class="scene" id="scene"></div>
+      <div class="card">
+        <div class="q" id="qText"></div>
+        <div class="sub" id="qSub"></div>
+        <div class="opts" id="opts"></div>
+        <div class="fb" id="fb"></div>
+        <div class="center" style="justify-content:flex-end"><button class="btn" id="bNext" style="display:none">Әрі қарай ▶</button></div>
+      </div>
+    </div>
+  </section>
+  <!-- boss -->
+  <section class="screen" id="s-boss">
+    <div class="card">
+      <div class="title" style="font-size:2em">Хаос Айдаһарымен шайқас!</div>
+      <p class="lead">Әр дұрыс жауап — айдаһарға кристалл сәулесі. Қате жауапта айдаһар от бүркеді!</p>
+      <div class="boss" style="margin-top:14px">
+        <div class="fighter"><div id="meSvg"></div><b id="meName"></b><div class="bar me"><i id="meHp" style="width:100%"></i></div></div>
+        <div class="fighter"><div id="drSvg"></div><b>Хаос Айдаһары</b><div class="bar"><i id="drHp" style="width:100%"></i></div></div>
+      </div>
+      <div class="q" id="bText" style="margin-top:18px;text-align:center"></div>
+      <div class="opts" id="bOpts"></div>
+      <div class="fb" id="bFb"></div>
+    </div>
+  </section>
+  <!-- cert -->
+  <section class="screen" id="s-cert">
+    <div class="cert">
+      <div style="font-size:3em">🏆</div>
+      <h2>КРИСТАЛЛ ШЕБЕРІ</h2>
+      <p>Осы сертификат</p>
+      <div class="nm" id="cName"></div>
+      <p>батырға беріледі. Ол Хаос Айдаһарын жеңіп, Ұлы Кристалды қалпына келтірді және кристалдық торлардың төрт түрін меңгерді:<br><b>иондық · атомдық · молекулалық · металдық</b></p>
+      <div class="stars" id="cStars"></div>
+      <p id="cStat"></p>
+      <p style="margin-top:10px;color:#6b5f80" id="cDate"></p>
+    </div>
+    <div class="center"><button class="btn" onclick="window.print()">🖨 Басып шығару</button><button class="btn" id="bAgain">↻ Қайта ойнау</button></div>
+  </section>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const HEROES=[
+ {id:'mage',n:'Сиқыршы',d:'Иондар тілін біледі',c:'#7B5CD6'},
+ {id:'knight',n:'Батыр',d:'Алмаздай берік',c:'#22AFA0'},
+ {id:'archer',n:'Мерген',d:'Молекуланы көзден таныр',c:'#FFC233'},
+ {id:'smith',n:'Ұста',d:'Металдың досы',c:'#FF7F5C'}];
+function heroSvg(h,size){const c=h.c;const hat={mage:`<polygon points="50,6 30,40 70,40" fill="${c}" stroke="#fff" stroke-width="3"/><circle cx="50" cy="12" r="4" fill="#FFC233"/>`,knight:`<path d="M30 40 Q30 12 50 12 Q70 12 70 40 Z" fill="#B9BCE0" stroke="#fff" stroke-width="3"/><rect x="47" y="2" width="6" height="14" fill="${c}"/>`,archer:`<path d="M28 40 Q50 8 72 40 Z" fill="${c}" stroke="#fff" stroke-width="3"/><path d="M68 30 l18 -14" stroke="#7BD389" stroke-width="5"/>`,smith:`<rect x="30" y="26" width="40" height="14" rx="5" fill="${c}" stroke="#fff" stroke-width="3"/>`}[h.id];
+ const tool={mage:`<line x1="84" y1="50" x2="84" y2="104" stroke="#C9A227" stroke-width="5"/><polygon points="84,40 92,50 84,60 76,50" fill="#5FD3C6" stroke="#fff" stroke-width="2"/>`,knight:`<line x1="84" y1="44" x2="84" y2="100" stroke="#E6E8F5" stroke-width="6"/><line x1="76" y1="88" x2="92" y2="88" stroke="#C9A227" stroke-width="5"/>`,archer:`<path d="M84 46 Q100 75 84 104" stroke="#C9A227" stroke-width="4" fill="none"/><line x1="84" y1="46" x2="84" y2="104" stroke="#fff" stroke-width="1.5"/>`,smith:`<line x1="84" y1="60" x2="84" y2="104" stroke="#8a5a2b" stroke-width="6"/><rect x="72" y="48" width="24" height="16" rx="3" fill="#9aa0c8" stroke="#fff" stroke-width="2"/>`}[h.id];
+ return `<svg viewBox="0 0 110 120" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="50" cy="114" rx="30" ry="5" fill="rgba(0,0,0,.3)"/><path d="M28 110 Q26 64 50 60 Q74 64 72 110 Z" fill="${c}" stroke="#fff" stroke-width="3"/><circle cx="50" cy="46" r="16" fill="#FFD9B8" stroke="#fff" stroke-width="3"/><circle cx="44" cy="45" r="2.5" fill="#1F2147"/><circle cx="56" cy="45" r="2.5" fill="#1F2147"/><path d="M44 53 Q50 58 56 53" stroke="#1F2147" stroke-width="2" fill="none"/>${hat}${tool}</svg>`}
+const DRAGON=`<svg viewBox="0 0 230 200" width="230" height="200" aria-hidden="true"><ellipse cx="115" cy="190" rx="80" ry="8" fill="rgba(0,0,0,.35)"/><path d="M60 110 Q20 40 70 30 Q60 70 95 90Z" fill="#7a2f4a" stroke="#fff" stroke-width="3"/><path d="M170 110 Q210 40 160 30 Q170 70 135 90Z" fill="#7a2f4a" stroke="#fff" stroke-width="3"/><path d="M70 180 Q60 100 115 90 Q170 100 160 180Z" fill="#C2431F" stroke="#fff" stroke-width="3"/><path d="M95 180 Q100 130 115 128 Q130 130 135 180Z" fill="#FFC233" opacity=".8"/><circle cx="115" cy="70" r="34" fill="#C2431F" stroke="#fff" stroke-width="3"/><polygon points="90,45 84,18 102,40" fill="#FFC233" stroke="#fff" stroke-width="2"/><polygon points="140,45 146,18 128,40" fill="#FFC233" stroke="#fff" stroke-width="2"/><ellipse cx="102" cy="66" rx="6" ry="8" fill="#FFF0C4"/><ellipse cx="128" cy="66" rx="6" ry="8" fill="#FFF0C4"/><circle cx="103" cy="68" r="3" fill="#1F2147"/><circle cx="127" cy="68" r="3" fill="#1F2147"/><path d="M100 88 Q115 98 130 88" stroke="#1F2147" stroke-width="3" fill="none"/><path d="M106 89 l3 6 l3 -5 l3 6 l3 -6 l3 5" stroke="#fff" stroke-width="2" fill="none"/></svg>`;
+const LANDS=[
+ {id:'ion',n:'Иондық сарай',c:'#FF7F5C',x:18,y:27,svg:'palace',intro:'Сарай қақпасын Na⁺ пен Cl⁻ күзетеді. Олар бір-біріне қарама-қарсы зарядпен тартылып тұр!',
+  qs:[
+  {q:'Ас тұзы NaCl қандай кристалдық торда кристалданады?',o:['Иондық','Атомдық','Молекулалық','Металдық'],a:0,e:'NaCl — типтік иондық қосылыс: металл (Na) мен бейметалл (Cl) иондары.'},
+  {q:'Иондық тордың түйіндерінде не орналасқан?',o:['Оң және теріс иондар','Бейтарап атомдар','Молекулалар','Металл катиондары мен бос электрондар'],a:0,e:'Иондық торда катиондар мен аниондар кезектесіп орналасады.'},
+  {q:'Иондық заттарға қай қасиет тән?',o:['Қатты, қиын балқиды','Жұмсақ, оңай балқиды','Иілгіш, жылтыр','Бөлме температурасында газ'],a:0,e:'Иондар арасындағы электростатикалық тартылыс күшті, сондықтан иондық заттар қатты және қиын балқиды (NaCl — 801 °C).'},
+  {q:'Мына заттардың қайсысының торы иондық?',o:['CaO','CO₂','Cu','Алмаз'],a:0,e:'CaO (кальций оксиді) — Ca²⁺ пен O²⁻ иондарынан тұрады.'}]},
+ {id:'atom',n:'Атомдық тау',c:'#7B5CD6',x:82,y:27,svg:'mountain',intro:'Тау шыңдары алмаздан жасалған! Мұнда әр атом көршілерімен берік ковалентті байланыспен ұсталған.',
+  qs:[
+  {q:'Алмаз қандай кристалдық торда кристалданады?',o:['Атомдық','Иондық','Молекулалық','Металдық'],a:0,e:'Алмазда әр көміртек атомы 4 көрші атоммен ковалентті байланысқан — атомдық тор.'},
+  {q:'Атомдық тордағы бөлшектер қандай байланыспен байланысқан?',o:['Ковалентті','Иондық','Металдық','Сутектік'],a:0,e:'Атомдық торда түйіндердегі атомдар берік ковалентті байланыспен қосылған.'},
+  {q:'Табиғаттағы ең қатты зат қайсы?',o:['Алмаз','Мұз','Мыс','Ас тұзы'],a:0,e:'Алмаз — табиғаттағы ең қатты зат. Себебі — берік ковалентті байланыстардың үш өлшемді торы.'},
+  {q:'Кварц SiO₂ қандай торда кристалданады?',o:['Атомдық','Молекулалық','Иондық','Металдық'],a:0,e:'Кварц SiO₂ — Si мен O атомдарының ковалентті торы. Сол себепті ол өте қатты әрі қиын балқиды.'}]},
+ {id:'mol',n:'Молекулалық орман',c:'#FFC233',x:82,y:75,svg:'forest',intro:'Орманда бәрі жеңіл: молекулалар бір-бірімен әлсіз ғана ұстасады. Абай бол — мұзды өзен ериін деп тұр!',
+  qs:[
+  {q:'Мұз H₂O қандай кристалдық торда кристалданады?',o:['Молекулалық','Атомдық','Иондық','Металдық'],a:0,e:'Мұз торының түйіндерінде H₂O молекулалары тұр — молекулалық тор.'},
+  {q:'Молекулалық тордағы молекулалар арасындағы күш қандай?',o:['Әлсіз молекулааралық күш','Өте берік ковалентті байланыс','Иондық тартылыс','Металдық байланыс'],a:0,e:'Молекула ішіндегі байланыс берік, ал молекулалар арасындағы күштер әлсіз.'},
+  {q:'Йод I₂ кристалын қыздырғанда не болады?',o:['Сұйықталмай бірден буға айналады','Ток өткізе бастайды','Алмазға айналады','Ешнәрсе болмайды'],a:0,e:'Йод — сублимацияланады: молекулалық тор әлсіз болғандықтан, бірден күлгін буға айналады.'},
+  {q:'Молекулалық торлы заттарға қай қасиет тән?',o:['Жұмсақ, оңай балқиды, ұшқыш','Өте қатты, қиын балқиды','Ток өткізеді, иілгіш','Ерітіндісі ток өткізеді'],a:0,e:'Мысалы: мұз 0 °C-та, құрғақ мұз CO₂ −78 °C-та буға айналады.'}]},
+ {id:'met',n:'Металдық қала',c:'#22AFA0',x:18,y:75,svg:'city',intro:'Қала көшелерінде еркін электрондар «электрон газы» болып жүгіріп жүр. Сондықтан мұнда шамдар ешқашан сөнбейді!',
+  qs:[
+  {q:'Мыс Cu қандай кристалдық торда кристалданады?',o:['Металдық','Иондық','Атомдық','Молекулалық'],a:0,e:'Мыс — металл, сондықтан оның торы металдық.'},
+  {q:'Металдық тордың түйіндерінде не бар?',o:['Металл катиондары, арасында еркін электрондар','Тек аниондар','Молекулалар','Бейтарап бейметалл атомдары'],a:0,e:'Металл катиондарының арасында еркін қозғалатын электрондар — «электрон газы» бар.'},
+  {q:'Металдар электр тогын неге жақсы өткізеді?',o:['Еркін электрондар болғандықтан','Молекулалары жеңіл болғандықтан','Иондары еритіндіктен','Ковалентті байланыс болғандықтан'],a:0,e:'Еркін электрондар электр өрісінде бағытты қозғалып, ток тасымалдайды.'},
+  {q:'Қай металл бөлме температурасында сұйық?',o:['Сынап Hg','Темір Fe','Алтын Au','Алюминий Al'],a:0,e:'Сынап −39 °C-та балқиды, сондықтан бөлме температурасында сұйық.'}]}];
+const BOSS=[
+ {q:'Графит қандай торда?',o:['Атомдық','Молекулалық','Металдық','Иондық'],a:0,e:'Графит — көміртектің атомдық торы (алмаз сияқты), бірақ қабатты.'},
+ {q:'NaOH қандай торда?',o:['Иондық','Атомдық','Молекулалық','Металдық'],a:0,e:'NaOH — Na⁺ пен OH⁻ иондары.'},
+ {q:'Қант қандай торда?',o:['Молекулалық','Иондық','Атомдық','Металдық'],a:0,e:'Қант оңай балқиды — молекулалық тор.'},
+ {q:'Темір Fe қандай торда?',o:['Металдық','Атомдық','Иондық','Молекулалық'],a:0,e:'Темір — металл: металдық тор.'},
+ {q:'Кремний Si қандай торда?',o:['Атомдық','Металдық','Молекулалық','Иондық'],a:0,e:'Кремний — алмаз тәрізді атомдық тор.'},
+ {q:'Құрғақ мұз CO₂ қандай торда?',o:['Молекулалық','Атомдық','Иондық','Металдық'],a:0,e:'CO₂ молекулалары — молекулалық тор.'},
+ {q:'KBr қандай торда?',o:['Иондық','Молекулалық','Металдық','Атомдық'],a:0,e:'K⁺ пен Br⁻ иондары — иондық тор.'},
+ {q:'Қай заттың ерітіндісі мен балқымасы ток өткізеді, ал өзі қатты әрі қиын балқиды?',o:['NaCl','I₂','Алмаз','Мұз'],a:0,e:'Бұл иондық заттардың қасиеті — NaCl.'}];
+const S={hero:null,name:'',done:{},shards:0,score:0,mistakes:0,land:null,qi:0,firstTry:true,snd:true,bossHp:100,meHp:100,bi:0,bossOrder:[]};
+function save(){try{localStorage.setItem('kpq',JSON.stringify({hero:S.hero,name:S.name,done:S.done,shards:S.shards,score:S.score,mistakes:S.mistakes}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('kpq')||'null');if(d){Object.assign(S,d);}}catch(e){}}
+// sound
+let ac;function tone(f,d=.15,t='sine',v=.15,del=0){if(!S.snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=t;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(ac.destination);const n=ac.currentTime+del;o.start(n);g.gain.exponentialRampToValueAtTime(.001,n+d);o.stop(n+d)}catch(e){}}
+const sOk=()=>{tone(660,.12,'triangle');tone(880,.12,'triangle',.15,.1);tone(1320,.2,'triangle',.12,.2)};
+const sNo=()=>{tone(220,.25,'sawtooth',.08);tone(160,.3,'sawtooth',.08,.15)};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function toast(t){const e=$('#toast');e.innerHTML=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2200)}
+function hud(){$('#hShards').textContent=S.shards;$('#hScore').textContent=S.score}
+function gemSvg(c,cls=''){return `<svg class="${cls}" viewBox="0 0 34 40" style="color:${c}"><polygon points="17,2 32,13 17,38 2,13" fill="${c}" stroke="#fff" stroke-width="2"/><polyline points="2,13 32,13" stroke="#fff" stroke-width="1.5" fill="none"/><polyline points="10,13 17,38 24,13" stroke="rgba(255,255,255,.6)" stroke-width="1" fill="none"/></svg>`}
+function islandSvg(L){const c=L.c;const top={
+ palace:`<rect x="55" y="30" width="60" height="45" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="40" y="20" width="20" height="55" fill="#FFB49E" stroke="#fff" stroke-width="3"/><rect x="110" y="20" width="20" height="55" fill="#FFB49E" stroke="#fff" stroke-width="3"/><polygon points="40,20 50,4 60,20" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><polygon points="110,20 120,4 130,20" fill="#7B5CD6" stroke="#fff" stroke-width="2"/><circle cx="75" cy="45" r="6" fill="#5FD3C6"/><circle cx="95" cy="45" r="8" fill="#FFF0C4"/>`,
+ mountain:`<polygon points="30,75 70,10 110,75" fill="${c}" stroke="#fff" stroke-width="3"/><polygon points="80,75 115,25 150,75" fill="#A58CF0" stroke="#fff" stroke-width="3"/><polygon points="62,24 70,10 78,24" fill="#fff"/><polygon points="108,36 115,25 122,36" fill="#fff"/><polygon points="70,48 78,58 70,70 62,58" fill="#5FD3C6" stroke="#fff" stroke-width="2"/>`,
+ forest:`<polygon points="40,70 55,20 70,70" fill="#2E9E6B" stroke="#fff" stroke-width="3"/><polygon points="75,70 92,10 109,70" fill="#3BB57B" stroke="#fff" stroke-width="3"/><polygon points="112,70 126,28 140,70" fill="#2E9E6B" stroke="#fff" stroke-width="3"/><circle cx="60" cy="40" r="5" fill="${c}"/><circle cx="66" cy="44" r="5" fill="${c}"/><circle cx="118" cy="50" r="5" fill="${c}"/>`,
+ city:`<rect x="35" y="30" width="28" height="45" fill="${c}" stroke="#fff" stroke-width="3"/><rect x="68" y="12" width="32" height="63" fill="#5FD3C6" stroke="#fff" stroke-width="3"/><rect x="105" y="36" width="28" height="39" fill="${c}" stroke="#fff" stroke-width="3"/><circle cx="50" cy="22" r="3" fill="#FFC233"/><circle cx="118" cy="28" r="3" fill="#FFC233"/><circle cx="84" cy="6" r="3" fill="#FFC233"/>`}[L.svg];
+ return `<svg class="isl" viewBox="0 0 170 130"><ellipse cx="85" cy="88" rx="80" ry="26" fill="#3f8f6a" stroke="#fff" stroke-width="3"/><path d="M10 92 Q85 140 160 92 L140 110 Q85 135 30 110Z" fill="#6b4a3a"/>${top}</svg>`}
+// stars background
+(function(){const c=$('#stars'),x=c.getContext('2d');let W,H,P=[];function rs(){W=c.width=innerWidth;H=c.height=innerHeight;P=Array.from({length:90},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.6+.3,p:Math.random()*6}))}rs();addEventListener('resize',rs);(function f(t){x.clearRect(0,0,W,H);for(const s of P){x.globalAlpha=.4+.4*Math.sin(t/900+s.p);x.fillStyle='#fff';x.beginPath();x.arc(s.x,s.y,s.r,0,7);x.fill()}requestAnimationFrame(f)})(0)})();
+// start screen
+function renderHeroes(){$('#heroes').innerHTML=HEROES.map(h=>`<button class="hero ${S.hero===h.id?'sel':''}" data-h="${h.id}">${heroSvg(h,110)}<b>${h.n}</b><span>${h.d}</span></button>`).join('');
+ document.querySelectorAll('.hero').forEach(b=>b.onclick=()=>{S.hero=b.dataset.h;tone(520,.1,'triangle');renderHeroes();chk()})}
+function chk(){$('#bStart').disabled=!(S.hero&&$('#nm').value.trim())}
+$('#nm').oninput=chk;
+$('#bStart').onclick=()=>{S.name=$('#nm').value.trim();save();renderMap();show('s-map')};
+$('#bMap').onclick=()=>{if(S.hero&&S.name){renderMap();show('s-map')}};
+// map
+function renderMap(){const m=$('#map');m.querySelectorAll('.land,.drag').forEach(e=>e.remove());
+ LANDS.forEach(L=>{const b=document.createElement('button');const d=S.done[L.id];b.className='land'+(d!=null?' done':'');b.style.left=L.x+'%';b.style.top=L.y+'%';
+  b.innerHTML=islandSvg(L)+`<b>${L.n}</b><div class="st">${d!=null?'💎'.repeat(d)+' — өтті':'4 сынақ'}</div>`;b.onclick=()=>startLand(L);m.appendChild(b)});
+ const all=LANDS.every(L=>S.done[L.id]!=null);const dr=document.createElement('button');dr.className='drag'+(all?'':' locked');
+ dr.innerHTML=DRAGON.replace('width="230" height="200"','width="180" height="150"')+`<b>${all?'Айдаһар ұясы — шайқасқа!':'Айдаһар ұясы 🔒'}</b>`;
+ dr.onclick=()=>{if(!all){toast('Алдымен төрт елдің бәрін аралап шық!');sNo();return}startBoss()};m.appendChild(dr);
+ $('#shards').innerHTML=LANDS.map(L=>Array.from({length:4},(_,i)=>gemSvg(L.c,'shard'+(i<(S.done[L.id]||0)?' got':''))).join('')).join('');
+ $('#mapMsg').textContent=all?'Барлық сынық жиналды! Енді ортадағы Айдаһар ұясына бар.':'Кез келген елді таңда. Әр елде 4 сынақ бар — бірінші реттен дұрыс жауап сынықты қайтарады!';hud()}
+// land questions
+function startLand(L){S.land=L;S.qi=0;S.got=0;S.qs=L.qs.map(q=>{const idx=shuffle([0,1,2,3]);return {q:q.q,e:q.e,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});
+ toast(L.intro);renderQ();show('s-q')}
+function renderQ(){const L=S.land,q=S.qs[S.qi];S.firstTry=true;
+ $('#scene').style.background=`linear-gradient(180deg,${L.c}55,#1d1f48)`;
+ $('#scene').innerHTML=islandSvg(L).replace('class="isl"','')+`<h3>${L.n}</h3><div style="margin-top:6px">${heroSvg(HEROES.find(h=>h.id===S.hero),80)}</div><div class="prog">${L.qs.map((_,i)=>`<i class="${i<S.qi?'ok':i===S.qi?'cur':''}"></i>`).join('')}</div><p class="sub" style="margin-top:10px">${S.qi+1}-сынақ / 4</p>`;
+ $('#qText').textContent=q.q;$('#qSub').textContent='Дұрыс жауапты таңда';$('#fb').className='fb';$('#bNext').style.display='none';
+ $('#opts').innerHTML=q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'АӘБВ'[i]}</span>${o}</button>`).join('');
+ document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i,b))}
+function pick(i,b){const q=S.qs[S.qi];if(i===q.a){b.classList.add('right');document.querySelectorAll('#opts .opt').forEach(x=>x.disabled=true);sOk();
+  if(S.firstTry){S.got++;S.score+=10;burst(b)}else S.score+=3;
+  $('#fb').className='fb ok';$('#fb').innerHTML=(S.firstTry?'💎 <b>Керемет! Сынық табылды.</b> ':'✔ <b>Дұрыс!</b> ')+q.e;$('#bNext').style.display='inline-block';$('#bNext').textContent=S.qi<3?'Әрі қарай ▶':'Елді аяқтау ✔';hud()}
+ else{if(b.disabled)return;b.classList.add('wrong');b.disabled=true;S.firstTry=false;S.mistakes++;sNo();$('#fb').className='fb no';$('#fb').innerHTML='✘ Қате. <b>Кеңес:</b> '+hint(q)}}
+function hint(q){const a=q.o[q.a];if(/Иондық|ион/i.test(a))return 'металл мен бейметалл қосылысын еске түсір — заряды бар бөлшектер!';if(/Атомдық|Ковалентті|Алмаз/.test(a))return 'өте қатты, қиын балқитын заттар туралы ойла.';if(/Молекулалық|әлсіз|буға|Жұмсақ/.test(a))return 'оңай балқитын, ұшқыш заттарды есіңе түсір.';if(/Металдық|электрон|Сынап/.test(a))return 'ток өткізетін, жылтыр заттар туралы ойла.';return 'тағы бір рет ойланып көр!'}
+$('#bNext').onclick=()=>{if(S.qi<3){S.qi++;renderQ()}else{const prev=S.done[S.land.id]||0;const g=Math.max(prev,S.got);S.shards+=g-prev;S.done[S.land.id]=g;if(g<4){S.shards+=4-g;S.done[S.land.id]=4;S.score-=0}save();
+  confetti(40);toast(`${S.land.n} азат етілді! +${S.got} сынық бірінші реттен табылды`);renderMap();show('s-map')}};
+// boss
+function startBoss(){S.bossHp=100;S.meHp=100;S.bi=0;S.bossOrder=shuffle(BOSS).map(q=>{const idx=shuffle([0,1,2,3]);return {q:q.q,e:q.e,o:idx.map(i=>q.o[i]),a:idx.indexOf(q.a)}});
+ $('#meSvg').innerHTML=heroSvg(HEROES.find(h=>h.id===S.hero),200);$('#drSvg').innerHTML=DRAGON;$('#meName').textContent=S.name;bars();renderB();show('s-boss')}
+function bars(){$('#drHp').style.width=S.bossHp+'%';$('#meHp').style.width=S.meHp+'%'}
+function renderB(){const q=S.bossOrder[S.bi%S.bossOrder.length];$('#bText').textContent=q.q;$('#bFb').className='fb';
+ $('#bOpts').innerHTML=q.o.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${'АӘБВ'[i]}</span>${o}</button>`).join('');
+ document.querySelectorAll('#bOpts .opt').forEach(b=>b.onclick=()=>bpick(+b.dataset.i,b,q))}
+function bpick(i,b,q){document.querySelectorAll('#bOpts .opt').forEach(x=>x.disabled=true);
+ if(i===q.a){b.classList.add('right');sOk();S.score+=15;beam($('#meSvg'),$('#drSvg'));S.bossHp=Math.max(0,S.bossHp-20);$('#bFb').className='fb ok';$('#bFb').innerHTML='⚡ <b>Кристалл сәулесі!</b> '+q.e}
+ else{b.classList.add('wrong');sNo();S.mistakes++;S.meHp=Math.max(0,S.meHp-25);$('#meSvg').classList.remove('hit');void $('#meSvg').offsetWidth;$('#meSvg').classList.add('hit');document.querySelectorAll('#bOpts .opt')[q.a].classList.add('right');$('#bFb').className='fb no';$('#bFb').innerHTML='🔥 Айдаһар от бүркті! Дұрыс жауап: <b>'+q.o[q.a]+'</b>. '+q.e}
+ hud();setTimeout(()=>{bars();if(S.bossHp<=0){win();return}if(S.meHp<=0){S.meHp=100;bars();toast('Кристалл қалқаны сені қайта тұрғызды! Шайқасты жалғастыр.')}S.bi++;setTimeout(renderB,1500)},450)}
+function beam(a,b){const r1=a.getBoundingClientRect(),r2=b.getBoundingClientRect();for(let k=0;k<6;k++){const e=document.createElement('div');e.className='beam';document.body.appendChild(e);const x1=r1.left+r1.width/2,y1=r1.top+r1.height/2,x2=r2.left+r2.width/2,y2=r2.top+r2.height/2;
+ e.animate([{transform:`translate(${x1}px,${y1}px)`},{transform:`translate(${x2}px,${y2}px)`}],{duration:420,delay:k*40,easing:'ease-in'}).onfinish=()=>e.remove();e.style.left=0;e.style.top=0}
+ setTimeout(()=>{b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit')},420)}
+function win(){S.score+=50;save();confetti(120);sOk();setTimeout(()=>{tone(523,.2,'triangle');tone(659,.2,'triangle',.15,.2);tone(784,.4,'triangle',.15,.4)},300);
+ $('#cName').textContent=S.name;const st=S.mistakes<=3?3:S.mistakes<=8?2:1;$('#cStars').textContent='★'.repeat(st)+'☆'.repeat(3-st);
+ $('#cStat').textContent=`Ұпай: ${S.score} · Қателер: ${S.mistakes} · Жиналған сынықтар: 16/16`;$('#cDate').textContent=new Date().toLocaleDateString('kk-KZ');hud();show('s-cert')}
+$('#bAgain').onclick=()=>{Object.assign(S,{done:{},shards:0,score:0,mistakes:0});save();hud();renderMap();show('s-map')};
+function burst(el){const r=el.getBoundingClientRect();for(let i=0;i<14;i++){const e=document.createElement('div');e.className='beam';e.style.width=e.style.height='10px';document.body.appendChild(e);const a=Math.random()*6.28,d=60+Math.random()*80;
+ e.animate([{transform:`translate(${r.left+r.width/2}px,${r.top+r.height/2}px) scale(1)`,opacity:1},{transform:`translate(${r.left+r.width/2+Math.cos(a)*d}px,${r.top+r.height/2+Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>e.remove();e.style.left=0;e.style.top=0}}
+function confetti(n){const cs=['#FF7F5C','#7B5CD6','#FFC233','#22AFA0','#fff'];for(let i=0;i<n;i++){const e=document.createElement('div');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=cs[i%5];e.style.animationDuration=2+Math.random()*2.5+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5200)}}
+$('#bBig').onclick=()=>document.body.classList.toggle('big');
+$('#bSnd').onclick=()=>{S.snd=!S.snd;$('#bSnd').textContent=S.snd?'🔊':'🔇'};
+load();if(S.name)$('#nm').value=S.name;renderHeroes();chk();hud();
+</script>
+</body>
+</html>
