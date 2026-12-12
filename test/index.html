@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Химиялық байланыс түрлері — тест</title>
+<meta name="claude:search" content="Химиядан 50 сұрақтық онлайн тест: электртерістілік, ковалентті және иондық байланыс, кристалдық торлар. Оқушы аты-жөнін жазып, әр сұраққа бір жауап таңдайды, соңында ұпайы мен тақырыптар бойынша нәтижесі шығады. Google Forms сияқты викторина, кристалл торы суретімен.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Noto+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f6,#0b1d21);--panel:light-dark(#fff,#12292e);--ink:light-dark(#10201f,#e8f1ef);--mute:light-dark(#4d615f,#9fb5b1);--teal:#0e5560;--acc:#ff6a3d;--line:light-dark(#d6e0de,#24424a);--ok:light-dark(#16794a,#5fd39a);--bad:light-dark(#c0322a,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{font-family:Montserrat,"Noto Sans",sans-serif;line-height:1.1;margin:0}
+header{background:var(--teal);color:#fff}
+.hero{max-width:1240px;margin:auto;padding:32px 16px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(30px,5vw,50px);font-weight:800}
+.hero p{color:#cfe6e6;max-width:46ch}
+.hero svg{width:100%;height:auto;max-height:340px}
+label.f{display:block;font-weight:600;margin:14px 0 4px}
+input[type=text]{width:100%;max-width:420px;font:16px "Noto Sans",sans-serif;padding:12px 14px;border-radius:10px;border:2px solid transparent;background:#fff;color:#10201f}
+input[type=text]:focus{outline:none;border-color:var(--acc)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+nav{position:sticky;top:0;z-index:5;background:var(--panel);border-bottom:1px solid var(--line)}
+nav .scroll{max-width:1240px;margin:auto;display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;border:1px solid var(--line)}
+nav a b{color:var(--acc)}
+main{max-width:860px;margin:auto;padding:24px 16px 80px}
+section{margin-top:28px}
+section h2{font-size:24px;margin-bottom:12px;color:light-dark(var(--teal),#7fd3d8)}
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.q h3{font:600 16px/1.45 "Noto Sans",sans-serif;margin-bottom:10px}
+.q h3 span{color:var(--acc);margin-right:6px}
+.opt{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--teal)}
+.opt input{width:20px;height:20px;accent-color:var(--teal);flex:none}
+.opt:has(input:checked){border-color:var(--teal);background:light-dark(#e6f2f1,#173a40)}
+.q.done .opt.ok{border-color:var(--ok);background:light-dark(#e3f5eb,#123a28)}
+.q.done .opt.no{border-color:var(--bad);background:light-dark(#fbe7e5,#3d1916)}
+.q.done .opt{cursor:default}
+button{font:700 16px Montserrat,sans-serif;min-height:48px;padding:12px 26px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,a:focus-visible,.opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.msg{color:var(--bad);font-weight:600;margin-top:10px}
+#res{display:none;background:var(--teal);color:#fff;border-radius:18px;padding:24px;margin-top:28px}
+#res .big{font:800 clamp(44px,9vw,72px)/1 Montserrat,sans-serif}
+#res .big small{font-size:.4em;opacity:.8}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.2);margin-top:4px}
+.bar i b{display:block;height:100%;border-radius:5px;background:var(--acc)}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:200px;order:-1}}
+@media(prefers-reduced-motion:no-preference){.hero svg g.atoms{animation:spin 40s linear infinite;transform-origin:200px 170px}@keyframes spin{to{transform:rotate(360deg)}}}
+</style>
+</head>
+<body>
+<header>
+ <div class="hero">
+  <div>
+   <h1>Химиялық байланыс түрлері</h1>
+   <p>IX тарау · 5 тақырып · 50 сұрақ. Әр сұраққа бір дұрыс жауапты таңдаңыз, соңында «Тексеру» батырмасын басыңыз.</p>
+   <div class="row">
+    <div style="flex:1 1 220px"><label class="f" for="nm">Аты-жөніңіз</label><input type="text" id="nm" autocomplete="name"></div>
+    <div style="flex:0 1 140px"><label class="f" for="cl">Сыныбыңыз</label><input type="text" id="cl"></div>
+   </div>
+  </div>
+  <svg viewBox="0 0 400 340" role="img" aria-label="NaCl иондық кристалдық торы">
+   <g class="atoms" id="lat"></g>
+   <text x="200" y="332" fill="#cfe6e6" font-size="14" text-anchor="middle" font-family="Noto Sans">NaCl торы: ● Na⁺ &#160; ● Cl⁻</text>
+  </svg>
+ </div>
+</header>
+<nav><div class="scroll" id="nav"></div></nav>
+<main>
+ <form id="quiz" novalidate>
+  <div id="qs"></div>
+  <div class="row" style="margin-top:24px"><button type="submit" id="go">Тексеру</button><button type="button" class="sec" id="again" hidden>Қайта бастау</button></div>
+  <p class="msg" id="msg" role="alert"></p>
+ </form>
+ <div id="res" aria-live="polite"></div>
+</main>
+<script>
+{
+const T=[{"title":"35. Химиялық элементтердің электртерістілігі","questions":[["Электртерістілік дегеніміз не?",["Атомның ортақ электрон жұбын өзіне тарту қабілеті","Атомның электрон беру қабілеті","Атом ядросының заряды","Атомның радиусы"],0],["Ең электртерісті элемент қайсы?",["Оттек","Хлор","Фтор","Азот"],2],["Периодта солдан оңға қарай электртерістілік қалай өзгереді?",["Кемиді","Артады","Өзгермейді","Алдымен артып, сосын кемиді"],1],["Негізгі топшада жоғарыдан төмен қарай электртерістілік қалай өзгереді?",["Артады","Өзгермейді","Кемиді","Екі есе артады"],2],["Берілген элементтердің қайсысының электртерістілігі ең аз?",["Li","Na","K","Cs"],3],["Салыстырмалы электртерістілік шкаласын ұсынған ғалым кім?",["Д. И. Менделеев","Л. Полинг","Э. Резерфорд","Н. Бор"],1],["Полинг шкаласы бойынша фтордың электртерістілігі шамамен неге тең?",["2,1","3,0","3,5","4,0"],3],["Электртерістілігі артатын қатарды көрсетіңіз:",["Cl, S, P, Si","Si, P, S, Cl","S, Cl, Si, P","P, Si, Cl, S"],1],["Металдардың электртерістілігі бейметалдармен салыстырғанда қандай?",["Жоғары","Төмен","Бірдей","Әрқашан 4-ке тең"],1],["Атомдардың электртерістілік айырмасы өте үлкен (≈1,7-ден көп) болса, қандай байланыс түзіледі?",["Ковалентті полюссіз","Металдық","Иондық","Сутектік"],2]]},{"title":"36. Ковалентті байланыс","questions":[["Ковалентті байланыс қалай түзіледі?",["Иондардың тартылуы арқылы","Ортақ электрон жұптары арқылы","Еркін электрондар арқылы","Протондардың ауысуы арқылы"],1],["Ковалентті полюссіз байланысы бар затты табыңыз:",["HCl","H₂O","Cl₂","NaCl"],2],["Ковалентті полюсті байланысы бар затты табыңыз:",["H₂","O₂","HCl","KCl"],2],["Азот молекуласындағы (N₂) атомдар арасындағы байланыс:",["Дара","Қос","Үш еселі","Иондық"],2],["Ковалентті полюссіз байланыс қандай атомдар арасында түзіледі?",["Металл мен бейметалл","Электртерістілігі бірдей бейметалл атомдары","Екі металл","Әртүрлі иондар"],1],["Донорлы-акцепторлы механизм бойынша түзілетін бөлшек:",["NH₄⁺","CH₄","H₂","Cl₂"],0],["Су молекуласындағы (H₂O) байланыс түрі:",["Иондық","Ковалентті полюссіз","Ковалентті полюсті","Металдық"],2],["Сутек молекуласында (H₂) неше ортақ электрон жұбы бар?",["1","2","3","0"],0],["Ковалентті байланысқа тән қасиеттер:",["Қанықпаған, бағытталмаған","Қанығушылық және бағыттылық","Тек электр өткізгіштік","Иілгіштік"],1],["Ең полюсті байланысты көрсетіңіз:",["H–I","H–Br","H–Cl","H–F"],3]]},{"title":"37. Иондық байланыс","questions":[["Иондық байланыс дегеніміз не?",["Ортақ электрон жұбы арқылы байланыс","Қарама-қарсы зарядталған иондардың электростатикалық тартылуы","Еркін электрондар арқылы байланыс","Молекулалар арасындағы әлсіз тартылыс"],1],["Иондық байланыс көбінесе қандай элементтер арасында түзіледі?",["Екі бейметалл","Типтік металл мен типтік бейметалл","Екі металл","Инертті газдар"],1],["Иондық байланысы бар затты табыңыз:",["CO₂","CH₄","NaCl","Cl₂"],2],["Катион дегеніміз:",["Оң зарядталған ион","Теріс зарядталған ион","Бейтарап атом","Электрон"],0],["Na⁺ ионының электрондық құрылысы қай инертті газға ұқсас?",["He","Ne","Ar","Kr"],1],["Хлор атомы иондық байланыс түзгенде:",["1 электрон береді","1 электрон қосып алады","2 электрон береді","Электрон алмайды да, бермейді де"],1],["CaF₂ құрамына кіретін иондар:",["Ca⁺ және F⁻","Ca²⁺ және 2F⁻","Ca²⁻ және 2F⁺","Ca²⁺ және F²⁻"],1],["Иондық байланысқа тән қасиет:",["Бағытталған және қаныққан","Бағытталмаған және қанықпаған","Тек полюссіз","Еркін электрондар болады"],1],["Иондық қосылыстардың балқымалары мен ерітінділері:",["Электр тогын өткізеді","Электр тогын өткізбейді","Магнитке тартылады","Тез буланады"],0],["Тек иондық байланысы бар заттар қатары:",["HCl, H₂O, NH₃","KCl, MgO, CaF₂","O₂, N₂, H₂","Cu, Fe, Al"],1]]},{"title":"38. Кристалдық торлардың түрлері","questions":[["Кристалдық торлардың неше негізгі түрі бар?",["2","3","4","5"],2],["Ас тұзының (NaCl) кристалдық торы:",["Атомдық","Иондық","Молекулалық","Металдық"],1],["Алмаздың кристалдық торы:",["Атомдық","Иондық","Молекулалық","Металдық"],0],["Мұздың (қатты судың) кристалдық торы:",["Иондық","Атомдық","Молекулалық","Металдық"],2],["Мыстың кристалдық торы:",["Металдық","Иондық","Атомдық","Молекулалық"],0],["Тор түйіндерінде молекулалар орналасқан тор:",["Иондық","Атомдық","Металдық","Молекулалық"],3],["Металдық тордың түйіндерінде не орналасқан?",["Теріс иондар","Молекулалар","Оң иондар мен атомдар, арасында еркін электрондар","Тек электрондар"],2],["Атомдық торда бөлшектер қандай байланыспен байланысқан?",["Иондық","Ковалентті","Металдық","Молекулааралық әлсіз күштер"],1],["«Құрғақ мұздың» (қатты CO₂) кристалдық торы:",["Атомдық","Иондық","Молекулалық","Металдық"],2],["Кварцтың (SiO₂) кристалдық торы:",["Молекулалық","Атомдық","Иондық","Металдық"],1]]},{"title":"39. Заттардың қасиеттерінің кристалдық тор түрлеріне тәуелділігі","questions":[["Атомдық торлы заттарға тән қасиет:",["Ұшқыш, жұмсақ","Өте қатты, балқу температурасы өте жоғары","Иілгіш, жылтыр","Суда жақсы ериді"],1],["Молекулалық торлы заттарға тән қасиет:",["Балқу температурасы төмен, ұшқыш","Өте қатты","Электр тогын жақсы өткізеді","Балқу температурасы өте жоғары"],0],["Иондық торлы заттарға тән қасиет:",["Жұмсақ, ұшқыш","Қатты, морт, балқу температурасы жоғары","Иілгіш, созылғыш","Иісі бар"],1],["Металдық торлы заттарға тән қасиет:",["Морт, ток өткізбейді","Электр мен жылуды жақсы өткізеді, иілгіш","Ұшқыш","Балқу температурасы өте төмен"],1],["Иодтың қыздырғанда сублимацияланатыны (возгонка) оның қандай торы бар екенін көрсетеді?",["Иондық","Атомдық","Молекулалық","Металдық"],2],["Берілген заттардың қайсысының балқу температурасы ең жоғары?",["Мұз","Иод","Алмаз","Натрий хлориді"],2],["Иілгіштік пен созылғыштық қай торға тән?",["Металдық","Иондық","Атомдық","Молекулалық"],0],["Қатты күйде ток өткізбейтін, ал балқымасы ток өткізетін заттың торы:",["Молекулалық","Иондық","Металдық","Атомдық"],1],["Нафталиннің иісі сезілетіні оның қандай тормен түзілгенін көрсетеді?",["Атомдық","Иондық","Металдық","Молекулалық"],3],["Графиттің электр тогын өткізу себебі:",["Иондары бар","Қабаттарда еркін (делокализацияланған) электрондар бар","Молекулалық торы бар","Құрамында металл бар"],1]]}];
+const L='ABCD';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let n=0;
+document.getElementById('nav').innerHTML=T.map((t,i)=>`<a href="#t${35+i}"><b>${35+i}</b> ${['Электртерістілік','Ковалентті байланыс','Иондық байланыс','Кристалдық торлар','Қасиеттер мен торлар'][i]}</a>`).join('');
+document.getElementById('qs').innerHTML=T.map((t,i)=>`<section id="t${35+i}"><h2>${esc(t.title)}</h2>${t.questions.map(q=>{const k=n++;return `<div class="q" id="q${k}"><h3><span>${k+1}.</span>${esc(q[0])}</h3>${q[1].map((o,j)=>`<label class="opt"><input type="radio" name="a${k}" value="${j}"><span>${L[j]}) ${esc(o)}</span></label>`).join('')}</div>`}).join('')}</section>`).join('');
+
+/* lattice picture */
+const g=document.getElementById('lat');let s='';const pts=[];
+const P=(x,y,z)=>[200+x*70-z*42,170-y*70+z*30];
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)pts.push([x,y,z]);
+pts.forEach(a=>pts.forEach(b=>{const d=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);if(d===1&&a<b){const[p,q]=[P(...a),P(...b)];s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="#8cc7c9" stroke-opacity=".5" stroke-width="2"/>`}}));
+pts.sort((a,b)=>a[2]-b[2]).forEach(a=>{const[x,y]=P(...a);const na=(a[0]+a[1]+a[2]+3)%2===0;s+=`<circle cx="${x}" cy="${y}" r="${na?10:17}" fill="${na?'#ff6a3d':'#7be0c3'}" stroke="#0e5560" stroke-width="2"/>`});
+g.innerHTML=s;
+
+const form=document.getElementById('quiz'),msg=document.getElementById('msg'),res=document.getElementById('res'),again=document.getElementById('again'),go=document.getElementById('go');
+const total=n;
+form.addEventListener('submit',e=>{
+ e.preventDefault();msg.textContent='';
+ const nm=document.getElementById('nm').value.trim();
+ if(!nm){msg.textContent='Алдымен аты-жөніңізді жазыңыз.';document.getElementById('nm').focus();return}
+ const miss=[];for(let k=0;k<total;k++)if(!form.querySelector(`input[name=a${k}]:checked`))miss.push(k+1);
+ if(miss.length&&!go.dataset.warned){go.dataset.warned=1;msg.textContent=`Жауап берілмеген сұрақтар: ${miss.join(', ')}. Солай тексеру үшін «Тексеру» батырмасын тағы басыңыз.`;document.getElementById('q'+(miss[0]-1)).scrollIntoView({behavior:'smooth'});return}
+ let k=0,sum=0;const per=T.map(t=>{let c=0;t.questions.forEach(q=>{const box=document.getElementById('q'+k);const ch=box.querySelector(`input[name=a${k}]:checked`);const opts=box.querySelectorAll('.opt');opts[q[2]].classList.add('ok');if(ch&&+ch.value===q[2])c++;else if(ch)opts[+ch.value].classList.add('no');box.querySelectorAll('input').forEach(i=>i.disabled=true);box.classList.add('done');k++});sum+=c;return c});
+ const cl=document.getElementById('cl').value.trim();
+ const pct=Math.round(sum/total*100);const mark=pct>=85?5:pct>=65?4:pct>=40?3:2;
+ res.innerHTML=`<h2 style="font-size:22px">${esc(nm)}${cl?' · '+esc(cl):''}</h2><div class="big">${sum}<small> / ${total}</small></div><p>${pct}% · болжалды баға: <b>${mark}</b></p>`+T.map((t,i)=>`<div class="bar"><div>${esc(t.title)}<i><b style="width:${per[i]*10}%"></b></i></div><b>${per[i]}/10</b></div>`).join('')+`<p style="margin-top:14px;color:#cfe6e6">Жоғарыдағы сұрақтарда жасылмен дұрыс жауаптар, қызылмен қателер көрсетілді.</p>`;
+ res.style.display='block';go.hidden=true;again.hidden=false;res.scrollIntoView({behavior:'smooth'});
+});
+again.addEventListener('click',()=>{form.reset();delete go.dataset.warned;document.querySelectorAll('.q').forEach(b=>{b.classList.remove('done');b.querySelectorAll('.opt').forEach(o=>o.classList.remove('ok','no'));b.querySelectorAll('input').forEach(i=>i.disabled=false)});res.style.display='none';go.hidden=false;again.hidden=true;msg.textContent='';scrollTo({top:0,behavior:'smooth'})});
+}
+</script>
+</body>
+</html>
