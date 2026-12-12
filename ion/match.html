@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сәйкестендіру — ғалымдар мен жылдар</title>
+<meta name="claude:search" content="Химия сабағына арналған сәйкестендіру ойыны: бес ғалымның карточкасын уақыт сызығындағы жылдарға (1807, 1834, 1884, 1913, 1916) сүйреп немесе басып орналастыру. Тексеру батырмасы дұрыс-қатесін жасыл және қызыл түспен көрсетіп, ұпай мен түсініктеме береді. Қызғылт торкөз қағаз стиліндегі интерактивті тапсырма, смартборд пен телефонға ыңғайлы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cousine:wght@400;700&family=Montserrat:wght@600;800&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: playful classroom mission, warm and clear
+   IDEA: a sticker timeline on pink grid exercise-book paper
+   PICTURE: mustard band with a pink timeline and five drop pockets
+   COLOUR/TYPE: pink #E284B0, pale #EDC5D8, green #8DB062, mustard #D9BE52, ink #26232B; Montserrat 800 / Cousine / Rubik
+   LAYOUT: title, band with slots, card tray, check bar; slots stack vertically on phones */
+:root{color-scheme:light dark;--paper:light-dark(#FDFAFB,#221E26);--grid:light-dark(#F2D3E2,#3A2F3A);--ink:light-dark(#26232B,#F5EEF2);--card:light-dark(#fff,#2E2932);--pink:#E284B0;--pale:light-dark(#EDC5D8,#5A3A4B);--green:#8DB062;--must:light-dark(#D9BE52,#8F7B2C);--red:#D63B3B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:17px/1.5 Rubik,Verdana,sans-serif;overflow-x:clip;min-height:100vh;
+background-color:var(--paper);background-image:linear-gradient(var(--grid) 2px,transparent 2px),linear-gradient(90deg,var(--grid) 2px,transparent 2px);background-size:40px 40px}
+.deco{position:absolute;pointer-events:none}
+header{position:relative;text-align:center;padding:40px 16px 8px}
+.tw{font-family:Cousine,'Courier New',monospace}
+.mis{font-size:clamp(18px,2.4vw,26px);margin:0}
+h1{font:800 clamp(32px,6vw,64px)/1.05 Montserrat,Verdana,sans-serif;letter-spacing:1px;margin:6px 0 4px}
+.sub{margin:0 auto;max-width:640px;font-size:16px}
+main{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 48px;position:relative}
+.band{background:var(--must);border-radius:8px;padding:28px 20px 26px;position:relative;box-shadow:12px 12px 0 rgba(38,35,43,.1)}
+.line{position:absolute;left:6%;right:6%;top:76px;height:10px;background:var(--pink);border-radius:5px}
+.slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;position:relative}
+.col{display:flex;flex-direction:column;align-items:center;gap:10px}
+.yr{font:700 clamp(20px,2.4vw,30px) Cousine,monospace;color:#26232B}
+.dot{width:26px;height:26px;border-radius:50%;background:var(--pink);border:4px solid #FDFAFB}
+.slot{width:100%;min-height:118px;border:3px dashed rgba(38,35,43,.55);border-radius:18px;background:rgba(253,250,251,.55);display:flex;align-items:center;justify-content:center;padding:6px;transition:background .2s,border-color .2s}
+.slot.hot{background:#fff;border-color:var(--pink);border-style:solid}
+.slot.ok{border:4px solid var(--green);background:#E6F0D8}
+.slot.bad{border:5px solid var(--red);background:#F6B9B9}.slot.ok{border-width:5px}
+.slot .card{width:100%;box-shadow:none}
+.tray{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;justify-content:center;min-height:130px;padding:16px;border-radius:24px;border:3px dashed transparent}
+.tray:empty{min-height:0;padding:0;margin-top:10px}.tray.hot{min-height:130px;padding:16px;border-color:var(--pink)}
+.card{background:var(--card);color:var(--ink);border:3px solid #26232B;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;box-shadow:8px 8px 0 rgba(38,35,43,.12);width:206px;min-height:84px;font:700 17px/1.2 Rubik,sans-serif;transition:transform .15s}
+.card svg{flex:none}
+.card:hover{transform:translateY(-2px)}
+.card:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+.card.sel{background:var(--pale);border-color:var(--pink);transform:translateY(-4px) rotate(-1.5deg)}
+.card.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-3deg);box-shadow:12px 12px 0 rgba(38,35,43,.2)}
+.card.drag-src{opacity:.35}
+.bar{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;align-items:center;margin-top:26px}
+button{font:800 18px Montserrat,sans-serif;min-height:52px;padding:0 30px;border-radius:999px;border:3px solid #26232B;cursor:pointer;box-shadow:6px 6px 0 rgba(38,35,43,.15)}
+button:focus-visible{outline:4px solid var(--pink);outline-offset:3px}
+#chk{background:var(--pink);color:#26232B}#rst{background:var(--card);color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.score{font:800 30px Montserrat,sans-serif;min-width:90px;text-align:center}
+.hint{text-align:center;font-size:15px;margin:10px 0 0;opacity:.8}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:26px}
+.exp div{background:var(--card);border:3px solid #26232B;border-left-width:3px;border-radius:18px;padding:14px 16px;font-size:15.5px}
+.exp b{display:block;font:800 16px Montserrat,sans-serif;margin-bottom:4px}
+.exp .y{font:700 15px Cousine,monospace;color:var(--pink)}
+.exp .ok{background:#E6F0D8;color:#26232B}.exp .bad{background:#F8DADA;color:#26232B}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60;width:100%;height:100%}
+@media(max-width:760px){
+ .deco{display:none}
+ .line{left:34px;right:auto;top:30px;bottom:30px;width:8px;height:auto}
+ .slots{grid-template-columns:1fr;gap:12px}
+ .col{flex-direction:row;gap:10px}
+ .yr{width:64px;font-size:20px;order:2}.dot{order:1;flex:none;margin-left:13px}
+ .slot{order:3;min-height:84px;flex:1}
+ .card{width:calc(50% - 8px);font-size:15px}
+ .card svg{width:36px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="deco" style="left:-30px;top:-10px" width="260" height="84" viewBox="0 0 250 80" aria-hidden="true"><path d="M20 55 C60 5 100 5 125 40 S190 75 230 25" fill="none" stroke="#EDC5D8" stroke-width="36" stroke-linecap="round"/></svg>
+<svg class="deco" style="right:10px;top:16px" width="90" height="140" viewBox="0 0 100 160" aria-hidden="true"><path d="M30 0 C 80 30, 0 60, 50 90 S 70 140, 60 160" fill="none" stroke="#E284B0" stroke-width="30" stroke-linecap="round"/></svg>
+<svg class="deco" style="left:6%;top:120px" width="60" height="60" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,0 57.3,32.4 85.4,14.6 67.6,42.7 100,50 67.6,57.3 85.4,85.4 57.3,67.6 50,100 42.7,67.6 14.6,85.4 32.4,57.3 0,50 32.4,42.7 14.6,14.6 42.7,32.4" fill="#E284B0"/></svg>
+<svg class="deco" style="right:9%;top:150px" width="40" height="40" viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,0 57.3,32.4 85.4,14.6 67.6,42.7 100,50 67.6,57.3 85.4,85.4 57.3,67.6 50,100 42.7,67.6 14.6,85.4 32.4,57.3 0,50 32.4,42.7 14.6,14.6 42.7,32.4" fill="#8DB062"/></svg>
+<header>
+<p class="tw mis">I миссия . . .</p>
+<h1>СӘЙКЕСТЕНДІРУ</h1>
+<p class="sub">Ғалымның карточкасын дұрыс жылға сүйреп апар — немесе алдымен карточканы, сосын жылды бас.</p>
+</header>
+<main>
+<div class="band"><div class="line"></div><div class="slots" id="slots"></div></div>
+<div class="tray" id="tray" aria-label="Ғалымдар"></div>
+<div class="bar"><button id="chk" disabled>Тексеру</button><span class="score" id="score" aria-live="polite"></span><button id="rst">Қайта бастау</button></div>
+<p class="hint" id="hint">Барлық 5 карточканы орналастыр, сосын «Тексеру» бас.</p>
+<div class="exp" id="exp"></div>
+</main>
+<canvas id="fx"></canvas>
+<script>
+{
+const S=[
+{id:'davy',y:1807,n:'Хэмфри Дэви',e:'Балқыған сілтілерді электролиздеп, алғаш рет натрий (Na) мен калий (K) металдарын бөліп алды.'},
+{id:'faraday',y:1834,n:'Майкл Фарадей',e:'Электролиз заңдарын зерттеп, «ион», «катион», «анион» терминдерін ғылымға енгізді.'},
+{id:'arr',y:1884,n:'Сванте Аррениус',e:'Электролиттік диссоциация теориясын ұсынды: ерітіндіде тұздар иондарға ыдырайды.'},
+{id:'bragg',y:1913,n:'Брэгг (әкелі-балалы)',e:'Рентген сәулелерімен NaCl кристалының құрылысын анықтап, иондардың торда орналасқанын көрсетті.'},
+{id:'kossel',y:1916,n:'Вальтер Коссель',e:'Иондық байланыс теориясын жасады: атомдар электрон беріп-алып, қарама-қарсы зарядталған иондарға айналады.'}];
+const YRS=[1807,1834,1884,1913,1916];
+const head='<svg width="44" height="54" viewBox="0 0 100 120" aria-hidden="true"><circle cx="50" cy="38" r="26" fill="none" stroke="currentColor" stroke-width="7"/><path d="M8 118 C10 80 90 80 92 118" fill="none" stroke="currentColor" stroke-width="7"/></svg>';
+const $=id=>document.getElementById(id);
+const slotsEl=$('slots'),tray=$('tray'),chk=$('chk'),score=$('score'),exp=$('exp'),hint=$('hint');
+let place={},sel=null,checked=false;
+slotsEl.innerHTML=YRS.map(y=>`<div class="col"><span class="yr">${y}</span><span class="dot"></span><div class="slot" data-y="${y}" tabindex="0" role="button" aria-label="${y} жыл"></div></div>`).join('');
+const cardHTML=s=>`<div class="card" draggable="false" tabindex="0" role="button" data-id="${s.id}">${head}<span>${s.n}</span></div>`;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(a.every((s,i)=>s.y===YRS[i]))return shuffle(a);return a}
+function render(){
+ const inSlot=new Set(Object.values(place));
+ tray.innerHTML=order.filter(s=>!inSlot.has(s.id)).map(cardHTML).join('');
+ for(const sl of slotsEl.querySelectorAll('.slot')){const id=place[sl.dataset.y];sl.innerHTML=id?cardHTML(S.find(s=>s.id===id)):'';sl.classList.remove('ok','bad')}
+ if(sel){const c=document.querySelector(`.card[data-id="${sel}"]`);c?c.classList.add('sel'):sel=null}
+ chk.disabled=Object.keys(place).length<5;
+ if(!checked){score.textContent='';exp.innerHTML='';hint.textContent=chk.disabled?'Барлық 5 карточканы орналастыр, сосын «Тексеру» бас.':'Дайын! «Тексеру» батырмасын бас.'}
+}
+let order=shuffle(S);
+function slotOf(id){return Object.keys(place).find(y=>place[y]===id)}
+function moveTo(id,y){
+ const from=slotOf(id);
+ if(y){const prev=place[y];if(from){prev?place[from]=prev:delete place[from]}place[y]=id}
+ else if(from)delete place[from];
+ checked=false;sel=null;render();
+}
+function onCardTap(id){if(sel===id){sel=null}else sel=id;render()}
+function onSlotTap(y){if(sel){moveTo(sel,y)}else if(place[y]){sel=place[y];render()}}
+// pointer drag + tap
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+ const c=e.target.closest('.card');if(!c||c.classList.contains('ghost'))return;
+ drag={id:c.dataset.id,el:c,x:e.clientX,y:e.clientY,moved:false,g:null};
+});
+document.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+ if(!drag.moved){drag.moved=true;const r=drag.el.getBoundingClientRect();drag.g=drag.el.cloneNode(true);drag.g.classList.add('ghost');drag.g.classList.remove('sel');drag.g.style.width=r.width+'px';drag.ox=drag.x-r.left;drag.oy=drag.y-r.top;document.body.appendChild(drag.g);drag.el.classList.add('drag-src')}
+ drag.g.style.left=(e.clientX-drag.ox)+'px';drag.g.style.top=(e.clientY-drag.oy)+'px';
+ document.querySelectorAll('.hot').forEach(h=>h.classList.remove('hot'));
+ const t=target(e);if(t)t.classList.add('hot');
+ e.preventDefault();
+},{passive:false});
+function target(e){const el=document.elementFromPoint(e.clientX,e.clientY);return el&&(el.closest('.slot')||el.closest('#tray'))}
+document.addEventListener('pointerup',e=>{
+ if(!drag)return;const d=drag;drag=null;
+ document.querySelectorAll('.hot').forEach(h=>h.classList.remove('hot'));
+ if(!d.moved){const sl=d.el.closest('.slot');if(sel&&sel!==d.id&&sl)onSlotTap(sl.dataset.y);else onCardTap(d.id);return}
+ d.g.remove();d.el.classList.remove('drag-src');
+ const t=target(e);
+ if(t&&t.classList.contains('slot'))moveTo(d.id,t.dataset.y);else if(t)moveTo(d.id,null);else render();
+});
+document.addEventListener('pointercancel',()=>{if(drag&&drag.g){drag.g.remove();drag.el.classList.remove('drag-src')}drag=null});
+slotsEl.addEventListener('click',e=>{const sl=e.target.closest('.slot');if(sl&&!e.target.closest('.card'))onSlotTap(sl.dataset.y)});
+tray.addEventListener('click',e=>{if(!e.target.closest('.card')&&sel&&slotOf(sel))moveTo(sel,null)});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter'&&e.key!==' ')return;
+ const c=e.target.closest&&e.target.closest('.card'),sl=e.target.closest&&e.target.closest('.slot');
+ if(c){e.preventDefault();if(sel&&sel!==c.dataset.id&&sl){onSlotTap(sl.dataset.y)}else onCardTap(c.dataset.id);const n=document.querySelector(`.card[data-id="${c.dataset.id}"]`);n&&n.focus()}
+ else if(sl){e.preventDefault();onSlotTap(sl.dataset.y);sl.focus()}
+});
+chk.addEventListener('click',()=>{
+ checked=true;sel=null;render();let ok=0;
+ for(const sl of slotsEl.querySelectorAll('.slot')){const s=S.find(x=>x.id===place[sl.dataset.y]);const good=s&&s.y==sl.dataset.y;if(good)ok++;sl.classList.add(good?'ok':'bad')}
+ score.textContent=ok+'/5';
+ hint.textContent=ok===5?'Керемет! Барлығы дұрыс!':'Қызыл ұяшықтағы карточкаларды ауыстырып, қайта тексеріп көр.';
+ exp.innerHTML=S.map(s=>{const good=place[s.y]===s.id;return `<div class="${good?'ok':'bad'}"><span class="y">${s.y}</span><b>${good?'✓':'✗'} ${s.n}</b>${s.e}</div>`}).join('');
+ if(ok===5)confetti();
+});
+$('rst').addEventListener('click',()=>{place={};sel=null;checked=false;order=shuffle(S);render()});
+// confetti
+const cv=$('fx'),cx=cv.getContext('2d');
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#E284B0','#EDC5D8','#8DB062','#D9BE52','#26232B'];
+ const P=Array.from({length:160},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*16,vy:-Math.random()*16-4,r:Math.random()*6,s:6+Math.random()*8,c:cols[Math.floor(Math.random()*5)],a:Math.random()*6}));
+ let t=0;(function f(){cx.clearRect(0,0,W,H);for(const p of P){p.vy+=.4;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=.15;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}if(++t<200)requestAnimationFrame(f);else cx.clearRect(0,0,W,H)})();
+}
+render();
+}
+</script>
+</body>
+</html>

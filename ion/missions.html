@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ИОН-ЛАБ — Иондық байланыс ойындары</title>
+<meta name="claude:search" content="A Kazakh-language chemistry game for 8th grade about the ionic bond, with four missions. Students move valence electrons between Bohr-model atoms, balance ion charges to write formulas, sort substances into ionic and covalent baskets, and guess ions from riddle clues. Playful paper-grid look with pink, olive and mustard accents and a star counter, like a classroom quiz or periodic-table puzzle game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful classroom lab, warm and encouraging, big and touchable
+   IDEA: a teacher's paper worksheet that came alive — grid paper, stickers, stars
+   PICTURE: Bohr-model atoms whose green valence electrons physically travel
+   COLOUR and TYPE: paper #FBF8F3, ink, pink / olive / mustard; Unbounded + Rubik
+   LAYOUT: sticky top bar with stars, one mission at a time, stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#FBF8F3,#1E1D25);--grid:light-dark(#E7E1EA,#2D2B37);--ink:light-dark(#2B2A33,#F3EEE6);
+--card:light-dark(#FFFFFF,#292832);--soft:light-dark(#F4EEF3,#34323F);
+--pk:#E68BB5;--pkT:light-dark(#B2346F,#F3A9CB);--gr:#8DB062;--grT:light-dark(#4F6E28,#B9D98F);--mu:#D8BC4E;--sh:light-dark(#2B2A33,#0E0D12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:40px 40px}
+h1,h2,h3,.uf{font-family:Unbounded,Rubik,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(28px,5vw,50px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(20px,3vw,28px);font-weight:800;text-wrap:balance}
+h3{font-size:18px;font-weight:600}
+.deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.deco svg{position:absolute}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:10px max(4vw,14px);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink)}
+.logo{font:800 20px Unbounded,sans-serif;letter-spacing:.02em;cursor:pointer;background:none;border:0;color:var(--ink);padding:6px 0}
+.logo span{color:var(--pkT)}
+.stars{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700;background:var(--mu);color:#2B2A33;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;white-space:nowrap}
+main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px) 60px}
+.btn{font:600 17px Rubik,sans-serif;min-height:52px;padding:10px 24px;border-radius:999px;border:2.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;box-shadow:3px 3px 0 var(--sh);transition:transform .12s,box-shadow .12s;touch-action:manipulation}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.btn:focus-visible,.chip:focus-visible,.bk:focus-visible,.logo:focus-visible{outline:3px solid var(--pkT);outline-offset:3px}
+.btn.pk{background:var(--pk);color:#2B2A33}.btn.gr{background:var(--gr);color:#2B2A33}.btn.mu{background:var(--mu);color:#2B2A33}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:24px;box-shadow:5px 5px 0 var(--sh);padding:clamp(16px,2.4vw,26px)}
+/* home */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center;margin-bottom:30px}
+.hero p{font-size:18px;max-width:58ch;margin:14px 0 0}
+.tag{display:inline-block;background:var(--pk);color:#2B2A33;border:2px solid var(--ink);border-radius:999px;padding:3px 14px;font-weight:700;font-size:14px;margin-bottom:14px}
+.heroPic{aspect-ratio:16/10;width:100%}
+.memo{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.memo span{background:var(--soft);border-radius:12px;padding:6px 12px;font-size:15px}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:20px}
+.mis{display:flex;flex-direction:column;gap:10px;position:relative;overflow:hidden}
+.mis .num{width:54px;height:54px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font:800 22px Unbounded,sans-serif;color:#2B2A33}
+.mis p{margin:0;flex:1;font-size:16px}
+.mis .bestS{font-weight:700;color:var(--pkT)}
+.finalBar{margin-top:24px;display:flex;justify-content:center}
+/* play */
+.phead{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-bottom:14px}
+.phead h2{flex:1 1 320px}
+.pill{background:var(--soft);border-radius:999px;padding:6px 14px;font-weight:600;white-space:nowrap}
+#msg{min-height:56px;margin:0 0 16px;padding:12px 18px;border-radius:18px;background:var(--card);border:2px dashed var(--ink);font-size:17px}
+#msg.ok{border-style:solid;background:color-mix(in srgb,var(--gr) 28%,var(--card))}
+#msg.bad{border-style:solid;background:color-mix(in srgb,var(--pk) 30%,var(--card))}
+/* mission 1 */
+.atoms{--u:clamp(.72px,calc(.55px + .05vw),1.15px);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:10px 0;min-height:200px}
+.atom{display:flex;flex-direction:column;align-items:center;border-radius:24px;padding:6px;border:2.5px solid transparent;transition:border-color .2s,background .2s}
+.atom svg{display:block;overflow:visible}
+.atom.met svg{touch-action:none}
+.atom.want{border-color:var(--pk);border-style:dashed;background:color-mix(in srgb,var(--pk) 12%,transparent);cursor:pointer}
+.lab{text-align:center;line-height:1.2}.lab b{font:800 22px Unbounded,sans-serif;display:block}.lab span{font-size:15px;opacity:.8}
+.plus{font:800 26px Unbounded,sans-serif;opacity:.6}
+.shl{fill:none;stroke:var(--ink);stroke-width:1.6;opacity:.5}.shl.gh{stroke-dasharray:4 5;opacity:.35}
+.nuc.nm{fill:var(--pk)}.nuc.nn{fill:var(--mu)}.nuc{stroke:var(--ink);stroke-width:2}
+.sym{font:700 15px Rubik,sans-serif;text-anchor:middle;fill:#2B2A33}
+.ei{fill:var(--ink)}.en{fill:var(--mu);stroke:var(--ink);stroke-width:1.5}.er{fill:var(--gr);stroke:var(--ink);stroke-width:1.5}
+.ev{cursor:grab}.ev .hit{fill:transparent}.ev .eg{fill:var(--gr);stroke:var(--ink);stroke-width:2}
+.ev.sel .eg{fill:#fff;stroke:var(--grT);stroke-width:4}
+@media (prefers-reduced-motion:no-preference){.ev .eg{animation:pul 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}}
+@keyframes pul{50%{transform:scale(1.18)}}
+.fly{position:fixed;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--gr);border:2px solid #2B2A33;z-index:50;pointer-events:none;left:0;top:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;font-size:14px;margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-1px;margin-right:6px}
+.res{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.res ul{margin:6px 0 0;padding-left:20px}
+.big{font:800 clamp(34px,6vw,58px) Unbounded,sans-serif;color:var(--pkT);text-align:center}
+.eq{font-weight:700;font-size:19px;margin-top:6px}
+.sr{color:#B8962A;font-size:22px;letter-spacing:2px}
+/* mission 2 */
+.pool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pool span{border:2px solid var(--ink);border-radius:999px;padding:2px 12px;font-weight:700;opacity:.4}
+.pool span.on{opacity:1}.pool .c{background:color-mix(in srgb,var(--pk) 45%,var(--card))}.pool .a{background:color-mix(in srgb,var(--gr) 45%,var(--card))}
+.build{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ionBox{text-align:center}
+.ionBox .nm{font-size:15px;opacity:.8}
+.step{display:flex;justify-content:center;align-items:center;gap:14px;margin:10px 0}
+.step .btn{width:56px;padding:0;font-size:26px}
+.step b{font:800 34px Unbounded,sans-serif;min-width:44px}
+.toks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:58px}
+.tok{width:54px;height:54px;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:15px;color:#2B2A33}
+.tok.c{background:var(--pk)}.tok.a{background:var(--gr)}
+.meter{margin:18px 0 6px;position:relative;height:30px;border-radius:999px;border:2.5px solid var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--gr) 55%,var(--card)),var(--card) 46% 54%,color-mix(in srgb,var(--pk) 55%,var(--card)))}
+.meter::after{content:"";position:absolute;left:50%;top:-6px;bottom:-6px;width:2px;background:var(--ink)}
+.needle{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--mu);border:2.5px solid var(--ink);transition:left .3s}
+.mlab{display:flex;justify-content:space-between;font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:12px}
+.opts .btn{font-size:22px}
+.btn.wrong{background:color-mix(in srgb,var(--pk) 40%,var(--card));opacity:.6}
+/* mission 3 */
+.sort{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.cardWrap{grid-column:1/-1;display:flex;justify-content:center}
+.sub{touch-action:none;cursor:grab;text-align:center;min-width:220px;background:var(--mu);color:#2B2A33}
+.sub .uf{font-size:clamp(36px,6vw,54px);font-weight:800}
+.bk{font:inherit;color:var(--ink);text-align:left;cursor:pointer;min-height:170px;border-radius:24px 24px 40px 40px;border:2.5px solid var(--ink);padding:16px;box-shadow:5px 5px 0 var(--sh)}
+.bk.i{background:color-mix(in srgb,var(--pk) 30%,var(--card))}.bk.k{background:color-mix(in srgb,var(--gr) 30%,var(--card))}
+.bk h3{margin-bottom:10px}
+.bk .in{display:flex;flex-wrap:wrap;gap:6px}
+.bk .in span{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:2px 10px;font-weight:700}
+.bk .in span.x{border-style:dashed;color:var(--pkT)}
+.hint{background:var(--soft);border-radius:18px;padding:12px 16px;margin-bottom:14px;font-size:16px}
+.ent{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.ent span{background:var(--card);border-radius:8px;padding:1px 8px;font-size:14px;white-space:nowrap}
+/* mission 4 */
+.rid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px}
+.clues{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.clues li{border:2px solid var(--ink);border-radius:16px;padding:10px 14px;background:var(--card);display:flex;gap:10px;align-items:baseline}
+.clues li b{font-family:Unbounded,sans-serif;color:var(--pkT);flex:none}
+.clues li.lock{border-style:dashed;opacity:.5;background:transparent}
+.ch{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.ch .btn{font-size:22px;padding:8px}
+/* final */
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+.fin{text-align:center;max-width:720px;margin:20px auto}
+.fin .big{font-size:clamp(44px,9vw,84px)}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:22px 0}
+.tally div{background:var(--soft);border-radius:16px;padding:10px}
+[hidden]{display:none!important}
+@media(max-width:700px){.hero,.rid,.res{grid-template-columns:minmax(0,1fr)}.heroPic{max-height:230px}}
+@media(max-width:600px){body{font-size:16px}.build{grid-template-columns:minmax(0,1fr)}.sort{gap:12px}.bk{min-height:130px;padding:12px}.top{gap:8px}.logo{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="deco" aria-hidden="true">
+<svg width="0" height="0"><defs><symbol id="ast" viewBox="-20 -20 40 40"><g fill="currentColor"><rect x="-3.5" y="-19" width="7" height="38" rx="3.5"/><rect x="-3.5" y="-19" width="7" height="38" rx="3.5" transform="rotate(60)"/><rect x="-3.5" y="-19" width="7" height="38" rx="3.5" transform="rotate(-60)"/></g></symbol></defs></svg>
+<svg style="left:-80px;top:90px" width="260" height="260" viewBox="0 0 200 200"><path fill="#E68BB5" opacity=".35" d="M44 30c30-28 90-30 120 6s28 96-8 126-100 32-128-4S14 58 44 30z"/></svg>
+<svg style="right:-90px;top:42%" width="280" height="280" viewBox="0 0 200 200"><path fill="#8DB062" opacity=".3" d="M60 20c40-16 104 4 120 50s-14 100-60 116S20 170 14 120 20 36 60 20z"/></svg>
+<svg style="left:6%;bottom:-70px" width="220" height="220" viewBox="0 0 200 200"><path fill="#D8BC4E" opacity=".3" d="M100 10c50 0 90 36 86 86s-44 94-94 90S8 140 14 92 50 10 100 10z"/></svg>
+<svg style="right:8%;top:110px;color:#D8BC4E" width="38" height="38"><use href="#ast"/></svg>
+<svg style="left:3%;top:55%;color:#E68BB5" width="30" height="30"><use href="#ast"/></svg>
+<svg style="right:30%;bottom:6%;color:#8DB062" width="34" height="34"><use href="#ast"/></svg>
+</div>
+
+<header class="top">
+<button class="logo" id="logo" aria-label="Басты мәзір">ИОН<span>-</span>ЛАБ</button>
+<button class="btn" id="back" hidden style="min-height:44px;padding:6px 16px">← Мәзір</button>
+<div class="stars" aria-live="polite"><span aria-hidden="true">★</span><span id="starN">0</span>&nbsp;/&nbsp;<span id="starMax">78</span></div>
+</header>
+
+<main>
+<section id="home">
+<div class="hero">
+<div>
+<span class="tag">Химия · 8-сынып</span>
+<h1>ИОН-ЛАБ: Иондық байланыс миссиялары</h1>
+<p>Металл атомдары электрондарын береді, бейметалл атомдары оларды қабылдайды — осылай қарама-қарсы зарядты иондар пайда болып, бір-біріне тартылады. Төрт миссияны орында да, жұлдыз жина!</p>
+<div class="memo"><span>Металл − e⁻ → катион (+)</span><span>Бейметалл + e⁻ → анион (−)</span><span>Мақсат — сыртқы қабатта 8 электрон</span></div>
+</div>
+<svg class="heroPic" viewBox="0 0 400 250" role="img" aria-label="Натрий атомы хлор атомына бір электрон береді">
+<g transform="translate(110 125)" stroke="currentColor" fill="none" stroke-width="1.6" opacity=".55"><circle r="30"/><circle r="52"/><circle r="74"/></g>
+<g transform="translate(290 125)" stroke="currentColor" fill="none" stroke-width="1.6" opacity=".55"><circle r="30"/><circle r="52"/><circle r="74"/></g>
+<circle cx="110" cy="125" r="20" fill="#E68BB5" stroke="currentColor" stroke-width="2"/><text x="110" y="131" class="sym">Na</text>
+<circle cx="290" cy="125" r="20" fill="#D8BC4E" stroke="currentColor" stroke-width="2"/><text x="290" y="131" class="sym">Cl</text>
+<g fill="currentColor"><circle cx="110" cy="95" r="4"/><circle cx="110" cy="155" r="4"/><circle cx="162" cy="125" r="4"/><circle cx="58" cy="125" r="4"/><circle cx="147" cy="88" r="4"/><circle cx="73" cy="162" r="4"/><circle cx="147" cy="162" r="4"/><circle cx="73" cy="88" r="4"/><circle cx="110" cy="73" r="4"/><circle cx="110" cy="177" r="4"/>
+<circle cx="290" cy="95" r="4"/><circle cx="290" cy="155" r="4"/><circle cx="342" cy="125" r="4"/><circle cx="238" cy="125" r="4"/><circle cx="327" cy="88" r="4"/><circle cx="253" cy="162" r="4"/><circle cx="327" cy="162" r="4"/><circle cx="253" cy="88" r="4"/><circle cx="290" cy="73" r="4"/><circle cx="290" cy="177" r="4"/></g>
+<g fill="#D8BC4E" stroke="currentColor" stroke-width="1.5"><circle cx="290" cy="51" r="6"/><circle cx="364" cy="125" r="6"/><circle cx="290" cy="199" r="6"/><circle cx="342" cy="73" r="6"/><circle cx="342" cy="177" r="6"/><circle cx="238" cy="177" r="6"/><circle cx="238" cy="73" r="6"/></g>
+<path d="M190 90 Q200 40 214 90" fill="none" stroke="#B2346F" stroke-width="3" stroke-dasharray="6 6"/>
+<circle r="8" fill="#8DB062" stroke="currentColor" stroke-width="2" cx="184" cy="125"><animate attributeName="cx" values="184;216;216;184" keyTimes="0;.45;.9;1" dur="3s" repeatCount="indefinite"/></circle>
+<text x="110" y="236" class="sym" style="fill:currentColor">2,8,1</text><text x="290" y="236" class="sym" style="fill:currentColor">2,8,7</text>
+</svg>
+</div>
+<div class="grid4" id="cards"></div>
+<div class="finalBar"><button class="btn mu" id="toFinal">Қорытынды нәтиже ★</button></div>
+</section>
+
+<section id="play" hidden>
+<div class="phead"><h2 id="pTitle"></h2><span class="pill" id="pProg"></span><span class="pill">Миссияда: ★ <span id="runN">0</span></span></div>
+<p id="msg" role="status"></p>
+<div id="stage"></div>
+</section>
+
+<section id="final" hidden>
+<div class="card fin">
+<div class="big">Жарайсың!</div>
+<p id="finTxt" style="font-size:20px"></p>
+<div class="tally" id="tally"></div>
+<div class="row" style="justify-content:center"><button class="btn" id="finHome">Мәзірге</button><button class="btn pk" id="reset">Барлығын қайта бастау</button></div>
+</div>
+</section>
+</main>
+<canvas id="confetti" hidden></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const SUPD='⁰¹²³⁴⁵⁶⁷⁸⁹',SUBD='₀₁₂₃₄₅₆₇₈₉';
+const chg=n=>n===0?'':(Math.abs(n)>1?SUPD[Math.abs(n)]:'')+(n>0?'⁺':'⁻');
+const sub=n=>n>1?String(n).split('').map(d=>SUBD[d]).join(''):'';
+const signed=n=>(n>0?'+':n<0?'−':'')+Math.abs(n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const stage=$('#stage');
+const MIS=[
+ {t:'1 миссия — Электрон тасымалда',d:'Металл атомының валенттік электрондарын бейметалл атомына тасымалда — екеуі де октетке жетсін.',c:'var(--pk)',max:18},
+ {t:'2 миссия — Формула шебері',d:'Катион мен анионды заряд теңесетіндей етіп құрастыр да, дұрыс формуланы таңда.',c:'var(--gr)',max:24},
+ {t:'3 миссия — Иондық па, ковалентті ме?',d:'Заттарды екі себетке сұрыпта: иондық байланыс немесе ковалентті байланыс.',c:'var(--mu)',max:12},
+ {t:'4 миссия — Мен қандай ионмын?',d:'Кеңестерді бір-бірлеп аш та, ионды тап. Кеңес аз болса — жұлдыз көп!',c:'var(--grid)',max:24}];
+const MAXT=MIS.reduce((s,m)=>s+m.max,0);
+let best=[0,0,0,0];
+try{const b=JSON.parse(localStorage.getItem('ionlab-best'));if(Array.isArray(b)&&b.length===4)best=b.map((x,i)=>Math.min(MIS[i].max,+x||0))}catch(e){}
+const save=()=>{try{localStorage.setItem('ionlab-best',JSON.stringify(best))}catch(e){}};
+let cur=-1,run=0;
+const total=()=>best.reduce((a,b)=>a+b,0);
+function upd(){$('#starN').textContent=total();$('#starMax').textContent=MAXT;$('#runN').textContent=run}
+function msg(t,k){const m=$('#msg');m.textContent=t;m.className=k||''}
+function head(p){$('#pTitle').textContent=MIS[cur].t;$('#pProg').textContent=p}
+function show(id){for(const s of ['home','play','final'])$('#'+s).hidden=s!==id;$('#back').hidden=id==='home';window.scrollTo(0,0)}
+const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+
+function home(){cur=-1;show('home');
+ $('#cards').innerHTML=MIS.map((m,i)=>`<div class="card mis"><div class="num" style="background:${m.c}">${i+1}</div><h3>${m.t}</h3><p>${m.d}</p><div class="bestS">Үздік нәтиже: ★ ${best[i]} / ${m.max}</div><button class="btn ${['pk','gr','mu',''][i]}" data-m="${i}">${best[i]?'Қайта ойнау':'Бастау'}</button></div>`).join('');
+ upd()}
+$('#cards').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b)start(+b.dataset.m)});
+function start(i){cur=i;run=0;show('play');upd();[m1Start,m2Start,m3Start,m4Start][i]()}
+function addRun(n){run+=n;upd()}
+function finish(){
+ const i=cur;if(run>best[i]){best[i]=run;save()}upd();
+ head('Аяқталды!');msg(run>=MIS[i].max*.8?'Тамаша! Сен нағыз ион зерттеушісісің.':'Миссия аяқталды! Қайта ойнап, көбірек жұлдыз жинай аласың.','ok');
+ const next=i<3?`<button class="btn pk" id="nx">Келесі миссия →</button>`:`<button class="btn pk" id="fn">Қорытынды нәтиже ★</button>`;
+ stage.innerHTML=`<div class="card" style="text-align:center"><div class="big">★ ${run} / ${MIS[i].max}</div><p>Бұл миссиядағы үздік нәтижең: ★ ${best[i]}</p><div class="row" style="justify-content:center"><button class="btn" id="again">Қайта ойнау</button><button class="btn" id="mn">Мәзірге</button>${next}</div></div>`;
+ $('#again').onclick=()=>start(i);$('#mn').onclick=home;
+ if(i<3)$('#nx').onclick=()=>start(i+1);else $('#fn').onclick=fin}
+
+/* ---------- Mission 1: electron transfer ---------- */
+const EL={Na:{sh:[2,8,1],m:1},K:{sh:[2,8,8,1],m:1},Mg:{sh:[2,8,2],m:1},Ca:{sh:[2,8,8,2],m:1},Cl:{sh:[2,8,7]},F:{sh:[2,7]},O:{sh:[2,6]}};
+const L1=[['Na','Cl','NaCl'],['K','F','KF'],['Mg','O','MgO'],['Cl','Mg','Cl','MgCl₂'],['F','Ca','F','CaF₂'],['Na','O','Na','Na₂O']];
+const R=[28,48,68,88];
+let A=null,drag=null;
+const canGive=a=>a.m&&a.sh.length===a.o.length;
+const need=a=>!a.m&&a.sh[a.sh.length-1]<8;
+function m1Start(){A={lv:0};m1Level()}
+function m1Level(){const d=L1[A.lv];
+ A.atoms=d.slice(0,-1).map(s=>({s,m:!!EL[s].m,o:EL[s].sh.slice(),sh:EL[s].sh.slice(),d:0}));
+ Object.assign(A,{f:d[d.length-1],sel:-1,mis:0,busy:0,done:0});
+ head(`Деңгей ${A.lv+1} / ${L1.length}`);
+ msg('Металдың жасыл валенттік электронын бас, содан кейін бейметалл атомын бас (немесе электронды сүйреп апар). Барлық атомның сыртқы қабатында 8 электрон болуы керек.');
+ m1Draw()}
+function atomHTML(a,i){const L=a.o.length,h=R[L-1]+12;let g='';
+ for(let k=0;k<L;k++)g+=`<circle class="shl${k<a.sh.length?'':' gh'}" r="${R[k]}"/>`;
+ a.sh.forEach((n,k)=>{const outer=k===a.sh.length-1;
+  for(let j=0;j<n;j++){const t=(-90+360*j/n+k*22)*Math.PI/180,x=(R[k]*Math.cos(t)).toFixed(1),y=(R[k]*Math.sin(t)).toFixed(1);
+   if(outer&&canGive(a))g+=`<g class="ev${A.sel===i?' sel':''}" data-a="${i}" transform="translate(${x} ${y})"><circle r="20" class="hit"/><circle r="8" class="eg"/></g>`;
+   else if(outer&&!a.m)g+=`<circle cx="${x}" cy="${y}" r="6.5" class="${j>=n+a.d?'er':'en'}"/>`;
+   else g+=`<circle cx="${x}" cy="${y}" r="4.5" class="ei"/>`}});
+ g+=`<circle class="nuc ${a.m?'nm':'nn'}" r="18"/><text class="sym" y="5.5">${a.s}</text>`;
+ const want=A.sel>=0&&need(a);
+ const st=a.m?(a.d?`берді: ${a.d} e⁻`:'металл'):(a.d?`алды: ${-a.d} e⁻`:'бейметалл');
+ return `<div class="atom${a.m?' met':''}${want?' want':''}" data-i="${i}"><svg viewBox="${-h} ${-h} ${2*h} ${2*h}" style="width:calc(var(--u) * ${2*h})" role="img" aria-label="${a.s}: ${a.sh.join(',')}">${g}</svg><div class="lab"><b>${a.s}${chg(a.d)}</b><span>${a.sh.join(', ')} · ${st}</span></div></div>`}
+function m1Draw(){
+ let h=`<div class="card"><div class="atoms">${A.atoms.map(atomHTML).join('<span class="plus" aria-hidden="true">+</span>')}</div>
+ <div class="legend"><span><i style="background:var(--gr)"></i>металдың валенттік электроны</span><span><i style="background:var(--mu)"></i>бейметалдың валенттік электроны</span><span><i style="border-style:dashed"></i>босаған қабат</span></div></div>`;
+ if(A.done){const seen={},lines=[],cnt={};
+  A.atoms.forEach(a=>{cnt[a.s]=(cnt[a.s]||0)+1});
+  const order=[...A.atoms.filter(a=>a.m),...A.atoms.filter(a=>!a.m)];
+  order.forEach(a=>{if(seen[a.s])return;seen[a.s]=1;lines.push(a.m?`<li>${a.s} атомы ${a.d} электрон берді → <b>${a.s}${chg(a.d)}</b> (${a.sh.join(',')})</li>`:`<li>${a.s} атомы ${-a.d} электрон қабылдады → <b>${a.s}${chg(a.d)}</b> (${a.sh.join(',')})</li>`)});
+  const eq=Object.keys(seen).map(s=>{const a=A.atoms.find(x=>x.s===s);return (cnt[s]>1?cnt[s]:'')+s+chg(a.d)}).join(' + ');
+  const last=A.lv===L1.length-1;
+  h+=`<div class="card res"><div><h3>Иондар түзілді!</h3><ul>${lines.join('')}</ul><div class="eq">${eq} → ${A.f}</div><div>Қарама-қарсы зарядты иондар электростатикалық күшпен тартылады — бұл иондық байланыс.</div></div>
+  <div style="text-align:center"><div class="big">${A.f}</div><div class="sr">${starStr(A.st)}</div><button class="btn pk" id="n1" style="margin-top:10px">${last?'Миссияны аяқтау':'Келесі деңгей →'}</button></div></div>`}
+ stage.innerHTML=h;
+ if(A.done)$('#n1').onclick=()=>{if(A.lv<L1.length-1){A.lv++;m1Level()}else finish()}}
+function tryT(from,to,pt){const f=A.atoms[from],t=A.atoms[to];
+ if(from===to||!canGive(f)){A.sel=-1;m1Draw();return}
+ if(t.m){A.mis++;A.sel=-1;msg('Металл электрон қабылдамайды — ол электрон береді. Электронды бейметалл атомына апар.','bad');m1Draw();return}
+ if(!need(t)){A.mis++;msg(`${t.s} атомының сыртқы қабаты толық (8 электрон). Басқа атомды таңда.`,'bad');return}
+ const e=stage.querySelector(`.ev[data-a="${from}"] .eg`),tr=stage.querySelector(`.atom[data-i="${to}"] svg`).getBoundingClientRect();
+ let s=pt;if(!s){const r=e.getBoundingClientRect();s={x:r.left+r.width/2,y:r.top+r.height/2}}
+ A.busy=1;A.sel=-1;
+ const apply=()=>{f.sh[f.sh.length-1]--;if(!f.sh[f.sh.length-1])f.sh.pop();f.d++;t.sh[t.sh.length-1]++;t.d--;A.busy=0;
+  if(A.atoms.every(a=>a.m?!canGive(a):!need(a))){A.done=1;A.st=Math.max(1,3-A.mis);addRun(A.st);msg('Октет! Барлық атомның сыртқы қабатында 8 электрон. Иондар түзілді.','ok')}
+  else msg(`${f.s} → ${t.s}: электрон тасымалданды. Жалғастыр!`);
+  m1Draw()};
+ if(reduce){apply();return}
+ const d=document.createElement('div');d.className='fly';document.body.appendChild(d);
+ const an=d.animate([{transform:`translate(${s.x}px,${s.y}px)`},{transform:`translate(${(s.x+tr.left+tr.width/2)/2}px,${Math.min(s.y,tr.top)-40}px)`},{transform:`translate(${tr.left+tr.width/2}px,${tr.top+tr.height/2}px)`}],{duration:550,easing:'ease-in-out'});
+ an.onfinish=()=>{d.remove();apply()}}
+stage.addEventListener('pointerdown',e=>{if(cur!==0||!A||A.busy||A.done)return;
+ const ev=e.target.closest('.ev');
+ if(ev){e.preventDefault();drag={i:+ev.dataset.a,x:e.clientX,y:e.clientY,mv:0,g:null};return}
+ const at=e.target.closest('.atom');if(!at)return;const i=+at.dataset.i;
+ if(A.sel>=0)tryT(A.sel,i,null);
+ else if(!A.atoms[i].m)msg('Бейметалл электрон бермейді — ол электрон қабылдайды. Алдымен металдың жасыл электронын таңда.');});
+addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.mv&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.mv=1;drag.g=document.createElement('div');drag.g.className='fly';document.body.appendChild(drag.g)}
+ if(drag.mv)drag.g.style.transform=`translate(${e.clientX}px,${e.clientY}px)`});
+addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;
+ if(d.mv){d.g.remove();const t=document.elementFromPoint(e.clientX,e.clientY);const at=t&&t.closest('.atom');
+  if(at)tryT(d.i,+at.dataset.i,{x:e.clientX,y:e.clientY});else msg('Электронды бейметалл атомының үстіне апарып таста.')}
+ else{A.sel=A.sel===d.i?-1:d.i;m1Draw();if(A.sel>=0)msg(`${A.atoms[d.i].s} электроны таңдалды. Енді электрон қажет бейметалл атомын бас (қызғылт жиекті).`)}});
+addEventListener('pointercancel',()=>{if(drag&&drag.g)drag.g.remove();drag=null});
+
+/* ---------- Mission 2: formula master ---------- */
+const CAT={Na:1,K:1,Mg:2,Ca:2,Al:3,Fe:3},AN={Cl:1,Br:1,O:2,S:2,F:1,N:3};
+const L2=[['Ca','Cl','кальций хлориді'],['Na','S','натрий сульфиді'],['Al','O','алюминий оксиді'],['Mg','N','магний нитриді'],['K','Br','калий бромиді'],['Fe','Cl','темір(III) хлориді'],['Fe','O','темір(III) оксиді'],['Mg','F','магний фториді']];
+const fm=(c,a,x,y)=>c+sub(x)+a+sub(y);
+let B=null;
+function m2Start(){B={r:0};m2Round()}
+function m2Round(){const [c,a]=L2[B.r];Object.assign(B,{c,a,x:1,y:1,mis:0,step:0});head(`Раунд ${B.r+1} / ${L2.length}`);
+ msg('Катион мен анион санын таңда: жалпы заряд нөлге тең болсын (зат бейтарап).');m2Draw()}
+function m2Draw(){const cc=CAT[B.c],ac=AN[B.a],tot=B.x*cc-B.y*ac,pos=50+Math.max(-1,Math.min(1,tot/9))*46;
+ const pool=Object.keys(CAT).map(k=>`<span class="c${k===B.c?' on':''}">${k}${chg(CAT[k])}</span>`).join('')+Object.keys(AN).map(k=>`<span class="a${k===B.a?' on':''}">${k}${chg(-AN[k])}</span>`).join('');
+ const box=(k,s,n,cl,nm)=>`<div class="card ionBox"><div class="nm">${nm}</div><div class="uf" style="font-size:30px;font-weight:800">${s}</div>
+  <div class="step"><button class="btn" data-s="${k}" data-v="-1" aria-label="Азайту" ${n<=1||B.step?'disabled':''}>−</button><b>${n}</b><button class="btn" data-s="${k}" data-v="1" aria-label="Көбейту" ${n>=6||B.step?'disabled':''}>+</button></div>
+  <div class="toks">${Array.from({length:n},()=>`<span class="tok ${cl}">${s}</span>`).join('')}</div></div>`;
+ let h=`<div class="pool" aria-label="Ион қоры">${pool}</div><div class="build">${box('x',B.c+chg(cc),B.x,'c','Катион')}${box('y',B.a+chg(-ac),B.y,'a','Анион')}</div>
+ <div class="card" style="margin-top:16px"><div class="row" style="justify-content:space-between"><h3>Заряд балансы</h3><b class="uf">Жалпы заряд: ${signed(tot)}</b></div>
+ <div class="meter"><div class="needle" style="left:${pos}%"></div></div><div class="mlab"><span>теріс (−)</span><span>0 — бейтарап</span><span>оң (+)</span></div>
+ <p style="margin:10px 0 0">(${signed(cc)}) · ${B.x} + (${signed(-ac)}) · ${B.y} = ${signed(tot)}</p>`;
+ if(!B.step)h+=`<div class="row" style="margin-top:12px"><button class="btn gr" id="chk">Тексеру</button></div>`;
+ else{h+=`<h3 style="margin-top:16px">Формуланы таңда:</h3><div class="opts">${B.opts.map(o=>`<button class="btn${B.bad.includes(o)?' wrong':''}" data-o="${o}" ${B.step===2||B.bad.includes(o)?'disabled':''}>${o}</button>`).join('')}</div>`;
+  if(B.step===2)h+=`<div class="row" style="margin-top:14px;justify-content:space-between"><div><span class="sr">${starStr(B.st)}</span> <b>${B.ok}</b> — ${L2[B.r][2]}</div><button class="btn pk" id="n2">${B.r<L2.length-1?'Келесі раунд →':'Миссияны аяқтау'}</button></div>`}
+ stage.innerHTML=h+'</div>';
+ const ck=$('#chk');if(ck)ck.onclick=m2Check;const n2=$('#n2');if(n2)n2.onclick=()=>{if(B.r<L2.length-1){B.r++;m2Round()}else finish()}}
+function m2Check(){const cc=CAT[B.c],ac=AN[B.a],tot=B.x*cc-B.y*ac;
+ if(tot){B.mis++;msg(`Заряд әлі теңескен жоқ: жалпы заряд ${signed(tot)}. ${tot>0?'Аниондарды көбейт немесе катиондарды азайт.':'Катиондарды көбейт немесе аниондарды азайт.'}`,'bad');return}
+ if(gcd(B.x,B.y)>1){B.mis++;msg(`Заряд теңесті, бірақ ең кіші бүтін қатынасты ал: ${B.x}:${B.y} емес, ${B.x/gcd(B.x,B.y)}:${B.y/gcd(B.x,B.y)}.`,'bad');return}
+ const ok=fm(B.c,B.a,B.x,B.y),cand=[fm(B.c,B.a,B.y,B.x),B.a+sub(B.y)+B.c+sub(B.x),fm(B.c,B.a,1,1),fm(B.c,B.a,cc,ac),fm(B.c,B.a,B.x+1,B.y),fm(B.c,B.a,B.x,B.y+1),fm(B.c,B.a,2*B.x,2*B.y)];
+ const ds=[...new Set(cand)].filter(o=>o!==ok).slice(0,3);
+ Object.assign(B,{step:1,ok,opts:shuffle([ok,...ds]),bad:[]});
+ msg('Заряд нөлге тең — зат бейтарап! Енді дұрыс формуланы таңда.','ok');m2Draw()}
+stage.addEventListener('click',e=>{if(cur!==1||!B)return;
+ const s=e.target.closest('[data-s]');if(s&&!B.step){B[s.dataset.s]=Math.max(1,Math.min(6,B[s.dataset.s]+ +s.dataset.v));m2Draw();return}
+ const o=e.target.closest('[data-o]');if(o&&B.step===1){
+  if(o.dataset.o===B.ok){B.step=2;B.st=Math.max(1,3-B.mis);addRun(B.st);msg(`Дұрыс! ${B.ok}: алдымен катион, содан кейін анион жазылады, иондар саны төменгі индекспен көрсетіледі.`,'ok')}
+  else{B.mis++;B.bad.push(o.dataset.o);msg('Қате. Алдымен катион жазылады, иондар саны төменгі индекспен көрсетіледі. Таңдаған сандарыңа қара.','bad')}
+  m2Draw()}});
+
+/* ---------- Mission 3: ionic or covalent ---------- */
+const EN={Na:.93,Cl:3.16,H:2.20,O:3.44,K:.82,Br:2.96,C:2.55,Mg:1.31,Ca:1.00,F:3.98,Li:.98,N:3.04,Ba:.89};
+const L3=[['NaCl','натрий хлориді','Na','Cl'],['H₂O','су','H','O'],['KBr','калий бромиді','K','Br'],['CO₂','көміртек(IV) оксиді','C','O'],['MgO','магний оксиді','Mg','O'],['CH₄','метан','C','H'],['CaF₂','кальций фториді','Ca','F'],['Cl₂','хлор','Cl','Cl'],['Li₂O','литий оксиді','Li','O'],['NH₃','аммиак','N','H'],['BaCl₂','барий хлориді','Ba','Cl'],['O₂','оттек','O','O']];
+const cm=n=>n.toFixed(2).replace('.',',');
+let C=null,d3=null;
+function m3Start(){C={q:shuffle(L3.slice()),i:0,inI:[],inK:[],hint:0};m3Draw();msg('Затты тиісті себетке сүйреп апар немесе себетті бас.')}
+function m3Draw(){head(`Зат ${Math.min(C.i+1,L3.length)} / ${L3.length}`);const it=C.q[C.i];
+ const chips=a=>a.map(x=>`<span class="${x.ok?'':'x'}">${x.f}</span>`).join('');
+ const els=[...new Set(L3.flatMap(x=>[x[2],x[3]]))];
+ stage.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn mu" id="hb">${C.hint?'Кеңесті жасыру':'Кеңес'}</button></div>
+ ${C.hint?`<div class="hint"><b>Кеңес:</b> металл + бейметалл → әдетте иондық байланыс; бейметалл + бейметалл → ковалентті байланыс. Электртерістіктер айырымы <b>ΔЭТ &gt; 1,7</b> болса — байланыс иондық, ал 1,7-ден кіші болса — ковалентті.<div class="ent">${els.map(k=>`<span>${k} ${cm(EN[k])}</span>`).join('')}</div></div>`:''}
+ <div class="sort"><div class="cardWrap">${it?`<div class="card sub" id="c3"><div class="uf">${it[0]}</div><div>${it[1]}</div></div>`:`<button class="btn pk" id="f3">Миссияны аяқтау</button>`}</div>
+ <button class="bk i" data-b="1"><h3>Иондық байланыс</h3><div class="in">${chips(C.inI)}</div></button>
+ <button class="bk k" data-b="0"><h3>Ковалентті байланыс</h3><div class="in">${chips(C.inK)}</div></button></div>`;
+ $('#hb').onclick=()=>{C.hint^=1;m3Draw()};const f3=$('#f3');if(f3)f3.onclick=finish}
+function m3Pick(ion){const it=C.q[C.i];if(!it)return;
+ const [f,,a,b]=it,hi=Math.max(EN[a],EN[b]),lo=Math.min(EN[a],EN[b]),dd=hi-lo,isI=dd>1.7,ok=ion===isI;
+ const why=a===b?`${f}: бірдей атомдар, ΔЭТ = 0 → ковалентті полюссіз байланыс.`:`${f}: ΔЭТ = ${cm(hi)} − ${cm(lo)} = ${cm(dd)} ${isI?'&gt;':'&lt;'} 1,7 → ${isI?'иондық байланыс':'ковалентті полюсті байланыс'}.`;
+ (isI?C.inI:C.inK).push({f,ok});if(ok)addRun(1);C.i++;
+ msg((ok?'Дұрыс! ':'Қате. ')+why.replace('&gt;','>').replace('&lt;','<'),ok?'ok':'bad');m3Draw()}
+stage.addEventListener('click',e=>{if(cur!==2||!C)return;const b=e.target.closest('[data-b]');if(b)m3Pick(b.dataset.b==='1')});
+stage.addEventListener('pointerdown',e=>{if(cur!==2||!C)return;const c=e.target.closest('#c3');if(!c)return;e.preventDefault();const r=c.getBoundingClientRect();d3={el:c,x:e.clientX,y:e.clientY};c.style.position='relative';c.style.zIndex=20});
+addEventListener('pointermove',e=>{if(!d3)return;d3.el.style.transform=`translate(${e.clientX-d3.x}px,${e.clientY-d3.y}px) rotate(-3deg)`});
+addEventListener('pointerup',e=>{if(!d3)return;const d=d3;d3=null;d.el.style.transform='';d.el.style.pointerEvents='none';
+ const t=document.elementFromPoint(e.clientX,e.clientY);d.el.style.pointerEvents='';const b=t&&t.closest('[data-b]');if(b)m3Pick(b.dataset.b==='1')});
+
+/* ---------- Mission 4: which ion am I? ---------- */
+const OPT=['Li⁺','Na⁺','K⁺','Mg²⁺','Ca²⁺','Al³⁺','F⁻','Cl⁻','O²⁻','S²⁻'];
+const L4=[
+ ['Na⁺',['Мен катионмын — оң зарядты ионмын.','Атомым IA топта орналасқан, зарядым +1.','Электрондарым 2,8 — неон атомына ұқсаймын.','Атомым 3-периодта. Ас тұзы NaCl құрамындамын.']],
+ ['Cl⁻',['Мен анионмын — теріс зарядты ионмын.','Атомым 1 электрон қабылдап, зарядым −1 болды.','Электрондарым 2,8,8 — аргон атомына ұқсаймын.','Атомым 3-периодта, VIIA топта. Ас тұзының құрамындамын.']],
+ ['Mg²⁺',['Мен катионмын.','Зарядым +2: атомым 2 валенттік электронын берді.','Электрондарым 2,8.','Атомым 3-периодта, IIA топта. Хлорофилл молекуласының ортасында орналасамын.']],
+ ['O²⁻',['Мен анионмын.','Атомым 2 электрон қабылдады, зарядым −2.','Электрондарым 2,8.','Атомым 2-периодта, VIA топта. Менің атомдарымнан тұратын жай зат — тыныс алуға қажет газ.']],
+ ['Al³⁺',['Мен катионмын.','Атомым 3 электрон берді.','Ядромда 13 протон бар, электрондарым 2,8.','Атомым 3-периодта, IIIA топта. Фольга мен ыдыс-аяқ жасалатын металдың ионымын.']],
+ ['K⁺',['Мен катионмын, зарядым +1.','Атомым IA топта орналасқан.','Электрондарым 2,8,8.','Атомым 4-периодта. Банан мен кептірілген өрікте көп кездесемін.']],
+ ['S²⁻',['Мен анионмын, зарядым −2.','Атомым VIA топта орналасқан.','Электрондарым 2,8,8.','Атомым 3-периодта. Сары түсті бейметалдан түзілемін.']],
+ ['Ca²⁺',['Мен катионмын, зарядым +2.','Атомым IIA топта орналасқан.','Электрондарым 2,8,8.','Ядромда 20 протон бар. Сүйек пен тістің құрамындамын.']]];
+let D=null;
+function m4Start(){D={r:0};m4Round()}
+function m4Round(){Object.assign(D,{n:1,bad:[],w4:0,done:0,opts:shuffle(OPT.slice())});head(`Жұмбақ ${D.r+1} / ${L4.length}`);msg('Кеңесті оқып, ионды таңда. Бір кеңеспен тапсаң — 3 жұлдыз!');m4Draw()}
+function m4Draw(){const [ans,cl]=L4[D.r];
+ stage.innerHTML=`<div class="rid"><div class="card"><h3 style="margin-bottom:12px">Кеңестер</h3><ol class="clues">${cl.map((c,i)=>i<D.n?`<li><b>${i+1}</b><span>${c}</span></li>`:`<li class="lock"><b>${i+1}</b><span>Жабық кеңес</span></li>`).join('')}</ol>
+ <div class="row" style="margin-top:14px"><button class="btn mu" id="more" ${D.n>=cl.length||D.done?'disabled':''}>Келесі кеңесті ашу</button><span class="pill">Ықтимал жұлдыз: ${D.n<=3?4-D.n:(D.w4?0:1)}</span></div></div>
+ <div class="card"><h3 style="margin-bottom:12px">Мен қандай ионмын?</h3><div class="ch">${D.opts.map(o=>`<button class="btn${D.bad.includes(o)?' wrong':''}${D.done&&o===ans?' gr':''}" data-q="${o}" ${D.done||D.bad.includes(o)?'disabled':''}>${o}</button>`).join('')}</div>
+ ${D.done?`<div class="row" style="margin-top:16px;justify-content:space-between"><span class="sr">${starStr(D.st)}</span><button class="btn pk" id="n4">${D.r<L4.length-1?'Келесі жұмбақ →':'Миссияны аяқтау'}</button></div>`:''}</div></div>`;
+ $('#more').onclick=()=>{D.n++;m4Draw()};const n4=$('#n4');if(n4)n4.onclick=()=>{if(D.r<L4.length-1){D.r++;m4Round()}else finish()}}
+stage.addEventListener('click',e=>{if(cur!==3||!D||D.done)return;const q=e.target.closest('[data-q]');if(!q)return;const [ans,cl]=L4[D.r];
+ if(q.dataset.q===ans){D.done=1;D.st=D.n<=3?4-D.n:(D.w4?0:1);addRun(D.st);msg(`Дұрыс! Мен — ${ans}. ${cl[2]}`,'ok')}
+ else{D.bad.push(q.dataset.q);if(D.n<cl.length){D.n++;msg('Жоқ, бұл мен емеспін. Жаңа кеңес ашылды!','bad')}else{D.w4=1;msg('Жоқ, бұл мен емеспін. Барлық кеңесті қайта оқып шық.','bad')}}
+ m4Draw()});
+
+/* ---------- Final + confetti ---------- */
+function fin(){cur=-1;show('final');upd();const t=total(),p=t/MAXT;
+ $('#finTxt').innerHTML=`Сен <b>★ ${t}</b> жұлдыз жинадың (${MAXT} мүмкін). ${p>=.8?'Иондық байланыс шебері!':p>=.5?'Жақсы нәтиже! Тағы бір рет байқап көр.':'Бастама жақсы — миссияларды қайталап, көбірек жұлдыз жина.'}`;
+ $('#tally').innerHTML=MIS.map((m,i)=>`<div><b>${i+1} миссия</b><br>★ ${best[i]} / ${m.max}</div>`).join('');confetti()}
+function confetti(){const cv=$('#confetti'),x=cv.getContext('2d');cv.hidden=false;const W=cv.width=innerWidth,H=cv.height=innerHeight;
+ const col=['#E68BB5','#8DB062','#D8BC4E','#B2346F','#4F6E28'],N=reduce?40:160;
+ const ps=Array.from({length:N},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,s:6+Math.random()*8,c:col[Math.floor(Math.random()*5)]}));
+ const t0=performance.now();
+ const step=t=>{x.clearRect(0,0,W,H);ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.03;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()});
+  if(t-t0<(reduce?1500:4500))requestAnimationFrame(step);else{x.clearRect(0,0,W,H);cv.hidden=true}};
+ requestAnimationFrame(step)}
+$('#toFinal').onclick=fin;$('#logo').onclick=home;$('#back').onclick=home;$('#finHome').onclick=home;
+$('#reset').onclick=()=>{best=[0,0,0,0];save();home()};
+home();
+}
+</script>
+</body>
+</html>
